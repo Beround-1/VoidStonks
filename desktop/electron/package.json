@@ -1,0 +1,78 @@
+{
+  "name": "voidstonks-desktop",
+  "version": "1.0.0-rc.3",
+  "private": true,
+  "type": "module",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --publish never"
+  },
+  "dependencies": {
+    "koffi": "3.3.2"
+  },
+  "devDependencies": {
+    "electron": "44.5.1",
+    "electron-builder": "26.15.3"
+  },
+  "description": "VoidStonks de escritorio: la app con su propio Chromium, overlay encima del juego y acceso al EE.log.",
+  "author": {
+    "name": "VoidStonks",
+    "email": "voidstonks@users.noreply.github.com"
+  },
+  "homepage": "https://github.com/edelaf01/voidstonks",
+  "build": {
+    "appId": "com.voidstonks.app",
+    "productName": "VoidStonks",
+    "directories": {
+      "output": "out",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**",
+      "overlay/**",
+      "build/icon.png",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../../dist",
+        "to": "app"
+      }
+    ],
+    "asarUnpack": [
+      "node_modules/koffi/**",
+      "node_modules/@koromix/**"
+    ],
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb",
+        "rpm"
+      ],
+      "category": "Game",
+      "icon": "build/icon.png",
+      "artifactName": "VoidStonks-${version}-linux-${arch}.${ext}",
+      "executableName": "voidstonks"
+    },
+    "deb": {
+      "packageCategory": "games"
+    },
+    "rpm": {
+      "packageCategory": "Amusements/Games"
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "VoidStonks-${version}-windows-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "shortcutName": "VoidStonks"
+    }
+  },
+  "packageManager": "pnpm@11.3.0"
+}

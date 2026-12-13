@@ -1,0 +1,321 @@
+import { rejillaArcanos, lineasArcano, veredictoArcano } from "./inventory/arcanos_disolucion.js";
+import { botonesDeCartas } from "./rivens/riven_objetivo_fusion.js";
+
+export const MAX_FILAS_KIOSKO = 5;
+
+export function panelKiosko(items, titulo) {
+  if (!items?.length) return null;
+  return {
+    x: 0.985, y: 0.085, anclaje: "derecha",
+    bloques: [
+      { tipo: "titulo", texto: titulo, tono: "ducado" },
+      {
+        tipo: "lista",
+        filas: items.slice(0, MAX_FILAS_KIOSKO).map(({ name, qty, plat, ratio, ducats }) => [
+          { texto: `${qty}× ${name}` },
+          ...(plat == null ? [] : [{ texto: String(plat), tono: "cian", icono: "plat" }]),
+          ...(ratio == null ? [] : [{ texto: `${ratio === Infinity ? "∞" : ratio.toFixed(1)} d/pl` }]),
+          ...(ducats == null ? [] : [{ texto: String(ducats), tono: "ducado", icono: "ducado" }]),
+        ]),
+      },
+    ],
+  };
+}
+
+const POS_RIVEN = { x: 0.015, y: 0.2, anclaje: "izquierda", anchoMax: 0.25 };
+const POS_SPLICE = { x: 0.45, y: 0.03, anclaje: "izquierda", anchoMax: 0.22 };
+export const enSplice = (panel) => ({ ...panel, ...POS_SPLICE });
+const TONO_GRADO = { S: "gradoS", A: "gradoA", B: "gradoB", C: "gradoC", F: "gradoF" };
+
+export const tonoGrado = (grado) => TONO_GRADO[(grado || "")[0]] || "blanco";
+
+const tirada = (s) => (s.grado ? `${s.grado}${Number.isFinite(s.pct) ? ` · p${Math.round(s.pct)}` : ""}` : "");
+
+const LISTA_STATS = { tipo: "lista", alinear: "izquierda", anchos: [7, 7.5] };
+
+const filasStats = (stats, rotulos = {}) => {
+  const conCampos = stats.some((s) => s.calidad || s.grado || s.tirada);
+  return [
+    ...(stats.some((s) => s.calidad || s.grado) && rotulos.tirada ? [[{ texto: "", tono: "gris" }, { texto: rotulos.atributo || "", tono: "gris" }, { texto: rotulos.tirada, tono: "gris" }]] : []),
+    ...stats.map((s) => [
+      { texto: s.texto, tono: s.positivo ? "verde" : "rojo" },
+      ...(conCampos ? [s.calidad ? { texto: s.calidad.texto, tono: s.calidad.tono } : { texto: "", tono: "gris" }, s.tirada || { texto: tirada(s), tono: tonoGrado(s.grado) }] : []),
+    ]),
+  ];
+};
+
+const chipCombinar = (combinados) => {
+  const conListas = combinados.find((c) => c?.listas?.length);
+  return conListas ? [{ texto: conListas.rotulo, tipo: "set" }] : [];
+};
+
+const bloquesDeCarta = (combinar) => {
+  const listas = (combinar?.listas || []).map((l) => [{ texto: l.texto, tono: "morado" }, ...(l.veredicto ? [l.veredicto] : [])]);
+  const fila = combinar?.paso || (!listas.length && combinar?.cerca);
+  return [
+    ...(listas.length ? [{ tipo: "lista", filas: listas }] : []),
+    ...(fila ? [{ tipo: "lista", filas: [fila] }] : []),
+  ];
+};
+
+function selectorObjetivo(combinados) {
+  const base = combinados.find((c) => c?.opciones?.length);
+  const botones = botonesDeCartas(combinados);
+  if (!base || !botones.length) return [];
+  return [
+    { tipo: "separador" },
+    { tipo: "lista", filas: [[base.titulo ? { texto: base.titulo, tono: "morado" } : { texto: base.rotuloElige, tono: "gris" }]] },
+    {
+      tipo: "botones", envolver: true,
+      botones: botones.map((o) => ({ texto: `${o.recomendada ? "★ " : ""}${o.nombre}`, accion: `fusion:${o.indice}`, activo: o.activo, lista: o.estado === "lista" })),
+    },
+  ];
+}
+
+export function panelRiven({ arma, valor = null, min = null, max = null, grado = null, score = null, stats = [], combinar = null, rotulos }) {
+  const cabecera = [
+    ...(valor != null ? [{ texto: rotulos.valor, tono: "gris" }, { texto: `~${valor}`, tono: "oro", icono: "plat" }, { texto: `${min}–${max}`, tono: "gris", icono: "plat" }] : []),
+    ...(grado ? [...(valor != null ? [] : [{ texto: rotulos.grado, tono: "gris" }]), { texto: grado, tono: tonoGrado(grado) }, { texto: `${score}/100`, tono: "gris" }] : []),
+  ];
+  const filas = cabecera.length ? [cabecera] : [];
+  const chips = chipCombinar([combinar]);
+  return {
+    ...POS_RIVEN,
+    ...(chips.length ? { borde: "set" } : {}),
+    bloques: [
+      { tipo: "titulo", texto: arma, tono: "cian" },
+      ...(chips.length ? [{ tipo: "chips", chips }] : []),
+      ...(filas.length ? [{ tipo: "lista", filas }, { tipo: "separador" }] : []),
+      { ...LISTA_STATS, filas: filasStats(stats, rotulos) },
+      ...bloquesDeCarta(combinar),
+      ...selectorObjetivo([combinar]),
+    ],
+  };
+}
+
+export function panelRivenComparacion({ arma, ganador, tiradas, rotulos }) {
+  const combinados = tiradas.map((tr) => tr.combinar);
+  const chips = chipCombinar(combinados);
+  const bloques = [
+    { tipo: "titulo", texto: arma, tono: "cian" },
+    { tipo: "chips", chips: [{ texto: `${tiradas[ganador].rotulo} ${rotulos.mejor}`, tipo: "valor" }, ...chips] },
+  ];
+  tiradas.forEach((tr, i) => {
+    bloques.push({ tipo: "separador" }, {
+      ...LISTA_STATS,
+      filas: [
+        [{ texto: tr.rotulo, tono: i === ganador ? "verde" : "gris" }, { texto: `~${tr.precio}`, tono: "oro", icono: "plat" }, { texto: `${tr.score}/100`, tono: "gris" }],
+        ...filasStats(tr.stats, i === 0 ? rotulos : {}),
+      ],
+    }, ...bloquesDeCarta(tr.combinar));
+  });
+  bloques.push(...selectorObjetivo(combinados));
+  return { ...POS_RIVEN, borde: chips.length ? "set" : "valor", bloques };
+}
+
+export const MAX_RELIQUIAS = 6;
+export const POR_ERA = 2;
+export const ORDEN_ERAS = ["Lith", "Meso", "Neo", "Axi", "Requiem"];
+const POS_RELIQUIAS = { x: 0.985, y: 0.08, anclaje: "derecha", anchoMin: 0.2 };
+
+const plantilla = (texto, datos) => String(texto || "").replace(/\{(\w+)\}/g, (_, k) => datos[k] ?? "");
+const sinPrime = (set) => String(set || "").replace(/ Prime$/, "");
+
+function piezaClave(parts = []) {
+  return parts.find((pz) => pz.missing === 1) || [...parts].sort((a, b) => a.missing - b.missing)[0] || null;
+}
+
+function unicasPorSet(picks) {
+  const vistas = new Map();
+  const out = [];
+  for (const p of picks) {
+    const clave = `${p.tier}|${(p.clave || piezaClave(p.parts))?.set ?? p.relic}`;
+    if (vistas.has(clave)) {
+      vistas.get(clave).otras += 1;
+      continue;
+    }
+    const fila = { ...p, otras: 0 };
+    vistas.set(clave, fila);
+    out.push(fila);
+  }
+  return out;
+}
+
+const conImagen = (celda, ruta) => (ruta ? { ...celda, imagen: ruta } : celda);
+const pct = (x) => (x > 0 && x < 0.01 ? "<1%" : `${Math.round((x || 0) * 100)}%`);
+const corta = (pieza, set) => String(pieza || "").replace(set ? `${set} ` : "", "").replace(" Prime", "");
+const nombreRefino = (r, t) => t.relicsRefNames?.[r] || r || "";
+const celdaMejor = (r, t, tono, sufijo = "") => ({ texto: plantilla(t.relicsBestRef, { ref: nombreRefino(r, t) }) + sufijo, tono });
+const celdaRefino = (p, t, sufijo = "") => celdaMejor(p.refino, t, "cian", p.refino === "Intact" ? "" : sufijo);
+
+function celdaGanancia(p, pz, t, sufijo = "") {
+  const g = p.ganancia;
+  if (!p.mejorRefino || p.mejorRefino === p.refino) return [celdaMejor(p.refino, t, "verde")];
+  if (!g) return [celdaMejor(p.mejorRefino, t, "naranja", sufijo)];
+  const pieza = g.pieza !== pz?.name ? `${corta(g.pieza, g.set)} ` : "";
+  return [{ texto: `${plantilla(t.relicsAtRef, { ref: t.relicsRefShort?.[g.refino] || g.refino })} ${pieza}${pct(g.chance)}${sufijo}`, tono: "naranja" }];
+}
+
+function filaSets(p, t, conRefino, iconoDe) {
+  const pz = p.clave || piezaClave(p.parts);
+  const otras = p.otras ? ` +${p.otras}` : "";
+  const estado = !pz ? { texto: "", tono: "apagado" }
+    : pz.missing === 1 ? { texto: plantilla(t.relicsCloses, { set: sinPrime(pz.set) }) + otras, tono: "verde" }
+      : { texto: plantilla(t.relicsMissing, { set: sinPrime(pz.set), m: pz.missing, t: pz.total }) + otras, tono: "apagado" };
+  return [
+    { texto: `${p.relic} ×${p.owned}`, tono: "blanco" },
+    estado,
+    conImagen({ texto: pz ? `${corta(pz.name, pz.set)} ${pct(pz.chance)}` : "", tono: "gris" }, pz && iconoDe?.(pz.name)),
+    pz?.price ? { texto: String(Math.round(pz.price)), tono: "oro", icono: "plat" } : { texto: "", tono: "oro" },
+    ...(conRefino ? [celdaRefino(p, t)] : celdaGanancia(p, pz, t)),
+  ];
+}
+
+function celdaRuta(m, t) {
+  if (m.ruta !== "set") return { texto: "", tono: "apagado" };
+  return m.quedan === 0
+    ? { texto: plantilla(t.relicsCloses, { set: sinPrime(m.set) }), tono: "verde" }
+    : { texto: plantilla(t.relicsMissing, { set: sinPrime(m.set), m: m.quedan + 1, t: m.total }), tono: "apagado" };
+}
+
+function filaValor(p, t, conRefino, icono, iconoDe, conRuta = false) {
+  const m = p.mejor || {};
+  const sufijo = p.porVestigio > 0 && p.mejorRefino !== "Intact"
+    ? ` · ${plantilla(t.relicsPerTrace, { n: p.porVestigio.toFixed(2), u: icono === "ducado" ? " duc" : "p" })}` : "";
+  return [
+    { texto: `${p.relic} ×${p.owned}`, tono: "blanco" },
+    ...(conRuta ? [celdaRuta(m, t)] : []),
+    conImagen({ texto: corta(m.name), tono: "gris" }, m.name && iconoDe?.(m.name)),
+    conRuta && m.ruta === "ducats"
+      ? { texto: String(Math.round(m.ducados || 0)), tono: "ducado", icono: "ducado" }
+      : { texto: String(Math.round(m.valor || 0)), tono: icono === "ducado" ? "ducado" : "oro", icono },
+    { texto: pct(m.chance), tono: "gris" },
+    ...(conRefino ? [celdaRefino(p, t, sufijo)] : celdaGanancia(p, m, t, sufijo)),
+  ];
+}
+
+function filasPorEra(picks, fila) {
+  const filas = [];
+  let usadas = 0;
+  for (const era of ORDEN_ERAS) {
+    const suyas = picks.filter((p) => p.tier === era).slice(0, Math.min(POR_ERA, MAX_RELIQUIAS - usadas));
+    if (!suyas.length) continue;
+    filas.push([{ texto: era.toUpperCase(), tono: "cian" }], ...suyas.map(fila));
+    usadas += suyas.length;
+    if (usadas >= MAX_RELIQUIAS) break;
+  }
+  return filas;
+}
+
+export const OBJETIVOS_BOTONES = ["valor", "sets", "plat", "ducados"];
+export const REFINOS_BOTONES = ["Any", "Intact", "Exceptional", "Flawless", "Rad"];
+
+export function controlesReliquias(t, { refino, escuadra, era, objetivo = "sets" }) {
+  return [
+    { tipo: "botones", rotulo: t.relicsGoalLabel, botones: OBJETIVOS_BOTONES.map((o) => ({ texto: t.relicsGoals?.[o] || o, accion: `objetivo:${o}`, activo: o === objetivo })) },
+    { tipo: "botones", rotulo: t.relicsRefLabel, botones: REFINOS_BOTONES.map((r) => ({ texto: r === "Any" ? t.relicsAnyRef || r : t.relicsRefShort?.[r] || r, accion: `refino:${r}`, activo: r === (refino || "Any") })) },
+    { tipo: "botones", rotulo: t.relicsSquadLabel, botones: [1, 2, 3, 4].map((n) => ({ texto: String(n), accion: `escuadra:${n}`, activo: n === escuadra })) },
+    { tipo: "botones", rotulo: t.relicsEraLabel, botones: ["ALL", ...ORDEN_ERAS].map((e) => ({ texto: e === "ALL" ? t.relicsAllEras : e.slice(0, 3), accion: `era:${e}`, activo: (era || "ALL") === e })) },
+  ];
+}
+
+const signo1 = (n, u) => {
+  const r = Math.round(n * 10) / 10 || 0;
+  return `${r < 0 ? "−" : "+"}${Math.abs(r).toFixed(1)}${u}`;
+};
+
+function filaPorQueAhora(pq, t) {
+  const celdas = [];
+  const pz = pq.piezas?.[0];
+  if (pz?.nombre) {
+    celdas.push({ texto: `${corta(pz.nombre)} ${Math.round((pz.prob || 0) * 100)}%`, tono: "blanco" });
+    const motivo = t.relicsWhyReason?.[pz.motivo];
+    if (motivo) celdas.push({ texto: motivo, tono: "gris" });
+  }
+  const refinos = pq.refinos || [];
+  const rad = refinos.find((r) => r.q === "Rad");
+  const sel = refinos.find((r) => r.elegido) || refinos.find((r) => r.q === pq.elegido);
+  const int = refinos.find((r) => r.q === "Intact");
+  const elegido = pq.elegido || sel?.q;
+  const u = pq.modo === "ducados" ? "d" : "p";
+  if (elegido && elegido !== "Rad" && Number.isFinite(rad?.neto) && Number.isFinite(sel?.neto) && t.relicsWhyRadNo) {
+    const d = rad.neto - sel.neto;
+    const clave = d > 0 && rad.sinTrazas && t.relicsWhyRadNoTraces ? t.relicsWhyRadNoTraces : t.relicsWhyRadNo;
+    celdas.push({ texto: plantilla(clave, { d: signo1(d, u) }), tono: "gris" });
+  } else if (elegido === "Rad" && Number.isFinite(rad?.neto) && Number.isFinite(int?.neto) && t.relicsWhyRadYes) {
+    celdas.push({ texto: plantilla(t.relicsWhyRadYes, { d: signo1(rad.neto - int.neto, u) }), tono: "oro" });
+  }
+  return celdas;
+}
+
+export function panelReliquias(picks, era, t, { reliquiasEnApp = 1, refino = null, escuadra = null, objetivo = "sets", iconoDe = null, ahora = null } = {}) {
+  const sets = objetivo === "sets";
+  const lista = sets ? unicasPorSet(picks || []) : (picks || []);
+  const cuenta = sets && picks?.length ? plantilla(t.relicsUseful, { n: picks.length }) : "";
+  const bloques = [{ tipo: "titulo", texto: [t.relicsTitle, era, cuenta].filter(Boolean).join(" · "), tono: "cian" }];
+  if (escuadra) bloques.push(...controlesReliquias(t, { refino, escuadra, era, objetivo }));
+  if (ahora) {
+    bloques.push({
+      tipo: "lista",
+      filas: [[
+        { texto: t.relicsOpenNow, tono: "cian" },
+        { texto: `${ahora.id} ${t.relicsRefShort?.[ahora.refino] || ahora.refino}`, tono: "blanco" },
+        { texto: corta(ahora.nodo), tono: "gris" },
+        (ahora.modo ? ahora.modo === "ducados" : objetivo === "ducados") ? { texto: String(ahora.valor), tono: "ducado", icono: "ducado" } : { texto: String(ahora.valor), tono: "oro", icono: "plat" },
+      ]],
+    });
+    if (ahora.porQue) {
+      const filaPorQue = filaPorQueAhora(ahora.porQue, t);
+      if (filaPorQue.length) bloques.push({ tipo: "lista", filas: [filaPorQue] });
+    }
+  }
+  if (!lista.length) {
+    const texto = !reliquiasEnApp ? t.relicsEmpty : sets ? t.relicsNone : t.relicsNoValue;
+    bloques.push({ tipo: "lista", filas: [[{ texto, tono: "gris" }]] });
+    return { ...POS_RELIQUIAS, bloques };
+  }
+  const fila = sets ? (p) => filaSets(p, t, !refino, iconoDe) : (p) => filaValor(p, t, !refino, objetivo === "ducados" ? "ducado" : "plat", iconoDe, objetivo === "valor");
+  const filas = era ? lista.slice(0, MAX_RELIQUIAS).map(fila) : filasPorEra(lista, fila);
+  bloques.push({ tipo: "separador" }, { tipo: "lista", filas });
+  return { ...POS_RELIQUIAS, bloques };
+}
+
+export function panelInventario({ detectados = 0, auto = false, escaneando = false, capturada = false }, t) {
+  return {
+    x: 0.985,
+    y: 0.085,
+    anclaje: "derecha",
+    bloques: [
+      { tipo: "titulo", texto: t.statusInventory, tono: "ducado" },
+      {
+        tipo: "estado",
+        texto: capturada ? t.autoScanCaptured : (escaneando ? t.autoScanScanning : `${t.lblDetected}: ${detectados}`),
+        tono: capturada ? "verde" : (escaneando ? "cian" : "verde")
+      },
+      {
+        tipo: "botones",
+        botones: [
+          { texto: t.ovlScanPage, accion: "inv:escanear" },
+          { texto: t.ovlAuto, accion: "inv:auto", activo: !!auto },
+          { texto: t.ovlSave, accion: "inv:guardar" }
+        ]
+      }
+    ]
+  };
+}
+
+export function panelArcanos(filas, t) {
+  if (!filas?.length) return null;
+  const { cols, celdas } = rejillaArcanos(filas);
+  return {
+    x: 0.985, y: 0.085, anclaje: "derecha",
+    bloques: [
+      { tipo: "titulo", texto: t.scannerHUD.statusArcanes, tono: "ducado" },
+      {
+        tipo: "rejilla",
+        cols,
+        celdas: celdas.map((f) => f && { lineas: lineasArcano(f, t), tono: veredictoArcano(f, t).tono }),
+      },
+    ],
+  };
+}

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Contact / Contacto - VoidStonks</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Contact status for VoidStonks, an unofficial solo Warframe hobby project. Información de contacto de VoidStonks." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://voidstonks.com/contact.html" />
+  <link rel="icon" type="image/png" href="https://wiki.warframe.com/images/VoidTraces.png" />
+
+  <meta name="google-adsense-account" content="ca-pub-4559331797280612" />
+
+  <style>
+    :root { --bg:#0b0e13; --panel:#12171f; --border:rgba(0,229,255,0.18); --text:#d7e2ea; --muted:#8ea0ad; --accent:#00e5ff; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:radial-gradient(1200px 600px at 50% -10%,#101821,var(--bg)); color:var(--text); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; line-height:1.6; padding:40px 16px 80px; }
+    .wrap { max-width:820px; margin:0 auto; background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:32px clamp(18px,4vw,44px); }
+    a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+    h1 { font-size:1.6rem; margin:0 0 4px; color:#fff; } h2 { font-size:1.15rem; margin:34px 0 8px; color:var(--accent); }
+    p,li { color:var(--text); } .muted { color:var(--muted); font-size:0.9rem; } ul { padding-left:20px; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:22px; flex-wrap:wrap; }
+    .back { font-size:0.9rem; }
+    .lang-toggle { display:inline-flex; border:1px solid var(--border); border-radius:8px; overflow:hidden; }
+    .lang-toggle button { background:transparent; color:var(--muted); border:0; padding:6px 14px; font:inherit; font-size:0.85rem; cursor:pointer; transition:background .15s,color .15s; }
+    .lang-toggle button.active { background:var(--accent); color:#04121a; font-weight:700; }
+    [data-lang] { display:none; } [data-lang].show { display:block; }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a class="back" href="index.html">&larr; VoidStonks</a>
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <button type="button" data-set-lang="en">EN</button>
+        <button type="button" data-set-lang="es">ES</button>
+      </div>
+    </div>
+
+    <section data-lang="en">
+      <h1>Contact</h1>
+      <p>VoidStonks is a solo hobby project. There is currently no public contact channel available.</p>
+      <p class="muted">Thanks for using VoidStonks.</p>
+    </section>
+
+    <section data-lang="es">
+      <h1>Contacto</h1>
+      <p>VoidStonks es un proyecto personal (hobby). Ahora mismo no hay ningún canal de contacto público.</p>
+      <p class="muted">Gracias por usar VoidStonks.</p>
+    </section>
+  </div>
+
+  <script src="js/static_lang.js"></script>
+</body>
+
+</html>

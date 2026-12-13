@@ -1,0 +1,792 @@
+import { calculateRivenGrade } from "./utils/rivens/riven_logic.js";
+import { ORDERS_TEXTS } from "./assets/orders_texts.js";
+import {
+  TEXTS,
+  RIVEN_STATS,
+  DROP_CHANCES,
+  WORKER_URL,
+  RIVEN_BASE_STATS,
+  WEAPON_TYPE_IDX,
+  APP_VERSION,
+} from "./config.js";
+import {
+  showToast,
+  showCustomConfirm,
+  closeUpdateModal,
+  openUpdateHistory,
+} from "./ui.components/ui_components.js";
+
+import {
+  manualRelicUpdate,
+  updateRelicTotal,
+  generateMessage,
+  updateProfitLabel,
+} from "./ui.components/inventory/ui_relics.js";
+import { initSetSearchHelp } from "./ui.components/inventory/ui_sets.js?v=2.0";
+import { renderSetTracker } from "./ui.components/inventory/ui_set_tracker.js";
+import {
+  updateLFGUI,
+  renderLFGPresets,
+  renderTradePresets,
+} from "./ui.components/ui_lfg.js";
+import { applyArbTexts } from "./ui.components/rivens/ui_arbitrage.js";
+import { initVosforTab, renderVosforTab } from "./ui.components/ui_vosfor.js?v=3.0";
+import { initFissurePanel, updateRecommendedMissions } from "./ui.components/farms/ui_fissures.js?v=1.1";
+import { exposeGlobals } from "./utils/global_registry.js";
+import { readTabHash, writeTabHash, onTabHashChange } from "./utils/tab_hash.js";
+import { updateGuideLink } from "./ui.components/ui_hints.js";
+import { state, saveAppState, updateInventoryCount, TABS } from "./state.js";
+import { aplicarCtx, refreshDeeplinkTexts } from "./utils/deeplinks.js";
+import { getRelicStatus } from "./utils/ui_utils.js";
+import { renderFarmsTab, stopFarmsTimers } from "./ui.components/farms/ui_farms.js";
+import { renderFarmRoutes } from "./ui.components/farms/ui_farm_routes.js";
+import { renderInventory, updateInventoryPanelLabels } from "./ui.components/inventory/ui_inventory.js";
+import { renderPrimeInventory } from "./ui.components/inventory/ui_prime_inventory.js";
+import { ScannerHUD, renderOcrEngine } from "./ui.components/ui_scanner_hud.js";
+import { updateScannerLabels } from "./ui.components/ui_scanner_labels.js";
+globalThis.TEXTS = TEXTS;
+
+const iconPathCache = new Map();
+
+export function finishLoading() {
+  const loadEl = document.getElementById("loading");
+  if (loadEl) loadEl.style.display = "none";
+
+  const modeRelic = document.getElementById("mode-relic");
+  if (modeRelic && state.activeTab === "relic") modeRelic.classList.remove("hidden");
+
+  if (state.selectedRelic) manualRelicUpdate();
+}
+
+let rivensUI = null;
+
+export function cargaRivens() {
+  rivensUI ||= import("./ui.components/rivens/ui_rivens.js").then((m) => {
+    m.populateRivenSelects();
+    updateRivenSelects(TEXTS[state.currentLang]);
+    return m;
+  });
+  return rivensUI;
+}
+
+function initTabContent(mode) {
+  if (mode === "riven") {
+    cargaRivens().then((m) => m.initRivenMarketIndex()).catch(console.error);
+    applyArbTexts();
+  } else if (mode === "relic") {
+    renderFarmRoutes().catch((e) => console.warn("[rutas] al abrir Reliquia:", e));
+  } else if (mode === "set") {
+    if (typeof globalThis.searchSet === "function") {
+      globalThis.searchSet();
+    }
+  } else if (mode === "vosfor") {
+    initVosforTab().catch(console.error);
+  } else if (mode === "ducat") {
+    if (typeof globalThis.renderDucanatorTab === "function") globalThis.renderDucanatorTab();
+  } else if (mode === "orders") {
+    if (typeof globalThis.initOrdersTab === "function") globalThis.initOrdersTab();
+  } else if (mode === "bounties") {
+    renderFarmsTab();
+  } else if (mode === "inventory") {
+    renderInventory();
+    renderPrimeInventory();
+  }
+}
+
+export function refreshActiveTab() {
+  initTabContent(state.activeTab);
+}
+
+let navegandoPorHistorial = false;
+
+export function tabFromUrl() {
+  return readTabHash(TABS);
+}
+
+export function initTabRouting() {
+  onTabHashChange(TABS, (mode, ctx) => {
+    if (mode === state.activeTab && !ctx) return;
+    navegandoPorHistorial = true;
+    try {
+      if (mode !== state.activeTab) switchTab(mode);
+      aplicarCtx(mode, ctx);
+    } finally {
+      navegandoPorHistorial = false;
+    }
+  });
+  document.addEventListener("keydown", (e) => {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
+    const tab = e.target.closest?.('[role="tab"]');
+    const lista = tab?.closest('[role="tablist"]');
+    if (!lista) return;
+    const tabs = Array.from(lista.querySelectorAll('[role="tab"]')).filter((t) => t.offsetParent !== null && !t.hidden);
+    const i = tabs.indexOf(tab);
+    if (i < 0) return;
+    e.preventDefault();
+    const n = tabs.length;
+    const destino = e.key === "Home" ? 0 : e.key === "End" ? n - 1 : (i + (e.key === "ArrowRight" ? 1 : -1) + n) % n;
+    tabs[destino].focus();
+  });
+}
+
+export function switchTab(mode) {
+  if (state.activeTab === "riven" && mode !== "riven") rivensUI?.then((m) => { m.stopRivenShowcase(); m.stopCuriosidades(); });
+  if (state.activeTab === "bounties" && mode !== "bounties") stopFarmsTimers();
+  state.activeTab = mode;
+  saveAppState();
+  if (!navegandoPorHistorial) writeTabHash(mode);
+  document.dispatchEvent(new CustomEvent("vs:tab", { detail: { mode, fromHistory: navegandoPorHistorial } }));
+  updateGuideLink(mode, state.currentLang);
+  document
+    .querySelectorAll(".tab-btn")
+    .forEach((b) => {
+      b.classList.remove("active");
+      if (b.getAttribute("role") === "tab") b.setAttribute("aria-selected", "false");
+    });
+  const btn = document.getElementById("btn-" + mode);
+  if (btn) {
+    btn.classList.add("active");
+    btn.setAttribute("aria-selected", "true");
+  }
+
+  const mainCard = document.getElementById("main-card");
+  if (mainCard) {
+    mainCard.className = "card";
+    mainCard.classList.add(`theme-${mode}`);
+  }
+
+  document.body.className = document.body.className
+    .replace(/\btheme-\S+/g, "")
+    .trim();
+  document.body.classList.add(`theme-${mode}`);
+
+  if (mode === "bounties" && mainCard) mainCard.classList.add("theme-bounties");
+  TABS.forEach((m) => {
+    document.getElementById("mode-" + m)?.classList.add("hidden");
+  });
+  document.getElementById("mode-" + mode)?.classList.remove("hidden");
+
+  initTabContent(mode);
+
+  const footer = document.getElementById("footer-relic");
+  const msgText = document.getElementById("finalMessage");
+
+  if (footer) {
+    document.getElementById("relic-missing")?.classList.toggle("hidden", mode !== "relic");
+    footer.style.display = mode === "lfg" || mode === "relic" ? "block" : "none";
+    footer.classList.toggle("footer-lfg", mode === "lfg");
+    footer.classList.toggle("footer-relic-mode", mode === "relic");
+    if (msgText) msgText.style.color = "";
+  }
+  syncInvToggle(mode);
+  updateTabSubtitle(mode);
+  if (mode === "bounties") {
+    document.querySelector(".card")?.classList.add("theme-bounties");
+  } else {
+    const card = document.querySelector(".card");
+    if (card) card.classList.remove("theme-bounties");
+  }
+  const resultsPanel = document.getElementById("scanned-results-panel");
+  if (resultsPanel) {
+    resultsPanel.classList.add("hidden");
+  }
+  if (mode === "lfg") updateLFGUI();
+  else generateMessage();
+}
+export function changeLanguage(langCode) {
+  if (langCode) state.currentLang = langCode;
+
+  saveAppState();
+}
+
+const setText = (id, text) => {
+  const el = document.getElementById(id);
+  if (el && text) el.innerText = text;
+};
+
+const setTooltip = (id, text) => {
+  const el = document.getElementById(id);
+  if (el && text) el.dataset.tooltip = text;
+};
+
+const setTab = (id, text, tip) => {
+  const el = document.getElementById(id);
+  if (el) {
+    const img = el.querySelector("img");
+    el.innerHTML = "";
+    if (img) el.appendChild(img);
+    el.appendChild(document.createTextNode(" " + text));
+    if (tip) el.dataset.tooltip = tip;
+  }
+};
+
+const setPlaceholder = (id, text) => {
+  const el = document.getElementById(id);
+  if (el && text) el.placeholder = text;
+};
+
+function syncInvToggle(mode) {
+  const invBtn = document.getElementById("inv-toggle-btn");
+  if (!invBtn) return;
+  const applies = ["relic", "set", "bounties", "ducat"].includes(mode);
+  invBtn.classList.remove("hidden");
+  invBtn.style.display = "flex";
+  invBtn.classList.toggle("is-not-here", !applies);
+  invBtn.setAttribute("aria-disabled", String(!applies));
+  const t = TEXTS[state.currentLang] || TEXTS.es;
+  if (!applies) {
+    invBtn.title = t.invNotHere;
+    invBtn.dataset.tooltip = t.invNotHere;
+  } else {
+    delete invBtn.dataset.tooltip;
+    const inv = t.inventory || {};
+    const title = state.currentInvView === "parts" ? inv.togglePartsTitle : inv.toggleRelicsTitle;
+    if (title) invBtn.title = title;
+  }
+}
+
+function updateTabSubtitle(mode) {
+  const el = document.getElementById("tab-subtitle");
+  if (!el) return;
+  const t = TEXTS[state.currentLang] || TEXTS.es;
+  el.textContent = t.tabSubtitles?.[mode || state.activeTab] || "";
+}
+
+function updateNavTabs(t) {
+  setTab("btn-relic", t.menuRelic || "Reliquia", t.tooltips.tabRelic);
+  setTab("btn-set", t.menuSet || "Set", t.tooltips.tabSet);
+  setTab("btn-riven", t.menuRiven || "Riven", t.tooltips.tabRiven);
+  setTab("btn-lfg", t.menuLfg || "LFG", t.tooltips.tabLfg);
+  setTab("btn-bounties", t.menuBounties || "Farms", t.tooltips.tabBounties);
+  setTab("btn-vosfor", t.vosfor?.tabName || "Vosfor", t.vosfor?.tabTip);
+  setTab("btn-ducat", t.ducanator?.tabTitle || "Ducanator", t.ducanator?.desc);
+  setText("tab-orders-text", t.menuOrders || "Órdenes");
+  const ordersWip = ORDERS_TEXTS[state.currentLang] || ORDERS_TEXTS.en;
+  const ordersBtn = document.getElementById("btn-orders");
+  if (ordersBtn?.classList.contains("is-wip")) {
+    ordersBtn.dataset.tooltip = ordersWip.wipTooltip;
+    const wipBadge = ordersBtn.querySelector(".tab-wip-badge");
+    if (wipBadge) {
+      const nodoTexto = [...wipBadge.childNodes].find((n) => n.nodeType === Node.TEXT_NODE);
+      if (nodoTexto) nodoTexto.textContent = ordersWip.wipBadge;
+      else wipBadge.append(ordersWip.wipBadge);
+    }
+  }
+  setText("tab-more-text", t.menuMore || "Más");
+  document
+    .getElementById("tab-fan")
+    ?.setAttribute("aria-label", state.currentLang === "en" ? "More tabs" : "Más pestañas");
+  updateTabSubtitle(state.activeTab);
+  updateDucatFilterLabels(t);
+}
+
+function updateDucatFilterLabels(t) {
+  const d = t.ducanator || {};
+  setText("ducat-desc", d.desc);
+  setPlaceholder("ducat-search", d.searchPlaceholder);
+  document.getElementById("ducat-search-clear")?.setAttribute("aria-label", d.clearSearch || "Clear search");
+  setText("ducat-owned-label", d.ownedOnly);
+  setTooltip("ducat-owned-chip", d.ownedOnlyTitle);
+  setText("ducat-sets-label", d.keepSets);
+  setTooltip("ducat-sets-chip", d.keepSetsTitle);
+}
+
+function updateStaticTexts(t) {
+  document.documentElement.lang = state.currentLang;
+  document.body.dataset.lang = state.currentLang;
+
+  setText("txt-header-title", t.headerTitle);
+  setText("txt-header-sub", t.headerSub);
+  setText("txt-footer-data", t.footerData);
+  setText("btn-footer-updates", t.btnShowUpdates);
+  setText("txt-privacy-link", t.privacyLink);
+  setText("txt-guide-link", t.guideLink);
+  setText("txt-about-link", t.aboutLink);
+  setText("txt-releases-link", t.releasesLink);
+  setText("txt-contact-page-link", t.contactPageLink);
+  setText("txt-terms-link", t.termsLink);
+  setText("lbl-update-title", t.updateModalTitle);
+  setText("btn-update-gotit", t.updateModalGotIt);
+  setText("orokin-confirm-title", t.confirmTitle);
+  setText("loadingText", t.loading);
+  setText("loadingSub", t.loadingSub);
+
+  setText("lbl-relic-name", t.lblRelic);
+  setText("lbl-missing", t.lblMiss);
+  setText("lbl-squad", t.lblSquad);
+  updateProfitLabel();
+  setTooltip("lbl-squad", t.lblSquadHelp);
+  setTooltip("lbl-missing", t.lblMissHelp);
+  setText("lbl-search-item", t.lblItem);
+  initSetSearchHelp();
+  setText("lbl-riven-weapon", t.lblRivenW);
+  const btnDir = document.getElementById("btn-index-sort-dir");
+  if (btnDir) {
+    const pintaDir = () => {
+      const ri = TEXTS[state.currentLang]?.rivenIndex || {};
+      const txt = btnDir.getAttribute("data-dir") === "asc" ? ri.sortAsc : ri.sortDesc;
+      if (!txt) return;
+      btnDir.title = txt;
+      btnDir.setAttribute("aria-label", txt);
+    };
+    if (!btnDir.dataset.dirLabelWired) {
+      btnDir.dataset.dirLabelWired = "1";
+      btnDir.addEventListener("click", () => setTimeout(pintaDir, 0));
+    }
+    pintaDir();
+  }
+
+  setText("btn-riven-search", t.rivenSearch);
+  setText("btn-riven-grade", t.rivenGradeBtn);
+  setText("grading-modal-title", t.rivenGradeTitle);
+  setText("riven-disclaimer", t.rivenDisclaimer);
+  setText("riven-disclaimer-toggle", t.rivenDisclaimerToggle);
+  setText("btn-add-pos", t.rivenAddPos);
+  setText("btn-add-neg", t.rivenAddNeg);
+  setText("lbl-grading-variants", t.rivenGradeVariants);
+  setText("lbl-grading-weapon", t.lblGradingWeapon);
+  setText("riven-web-orders-label", t.rivenWebOrders);
+
+  setText("txt-mod-preview", t.lblModPreview);
+  setText("txt-weapon-guide", t.lblWeaponGuide);
+  setText("txt-variants-header", t.rivenIndex?.variantsLabel || "VARIANTS");
+
+  setText("lbl-lfg-activity", t.lblLfgActivity);
+  setText("lbl-lfg-players", t.lblLfgPlayers);
+  setText("btn-copy", t.btnCopy);
+  setText("lbl-lfg-extra", t.lblLfgExtra);
+  setText("lbl-riven-rank", t.lblRivenRank);
+
+  setText("txt-inv-title", t.inventory?.title);
+  updateInventoryPanelLabels();
+  setText("tracker-title", t.trackerTitle);
+  setText("txt-fissure-title", t.lblFissures);
+  setText("lbl-fast-farms-title", t.lblFastFarms || "Misiones Rápidas");
+
+  const disclaimer = document.getElementById("txt-disclaimer");
+  if (disclaimer) disclaimer.innerHTML = t.disclaimer;
+
+  const guideText = document.getElementById("relic-add-guide");
+  if (guideText) guideText.innerText = t.addGuide;
+
+  const guideIcon = document.getElementById("relic-guide-icon");
+  if (guideIcon) guideIcon.dataset.tooltip = t.addGuide;
+}
+
+function updateInputsAndContent(t) {
+  setPlaceholder("relicInput", t.phRelic);
+  setPlaceholder("setItemInput", t.phItem);
+  setPlaceholder("rivenWeaponInput", t.phRivenW);
+  setPlaceholder("lfgExtra", t.phLfgExtra);
+  setPlaceholder("inv-search-input", t.inventory?.searchPlaceholder);
+  setPlaceholder("prime-inv-search", t.inventory?.primeSearchPlaceholder);
+
+  const elContents = document.getElementById("lbl-content");
+  if (elContents) {
+    elContents.innerText = t.lblContent;
+    elContents.dataset.tooltip = t.tooltipContent;
+    Object.assign(elContents.style, {
+      cursor: "help", color: "#888", textTransform: "uppercase",
+      letterSpacing: "1px", fontWeight: "800", fontSize: "0.75em",
+      display: "inline-block", width: "max-content", marginBottom: "8px",
+      borderBottom: "none", filter: "none"
+    });
+  }
+
+  const refLabel = document.getElementById("lbl-refinement");
+  if (refLabel) {
+    refLabel.innerHTML = `${t.lblRef} <span data-tooltip="${t.tooltips.refinement}" style="cursor:help"> (?)</span>`;
+  }
+
+  const imgInv = document.getElementById("img-inv-toggle");
+  if (imgInv) imgInv.alt = t.lblInventory;
+
+  const imgFissure = document.getElementById("img-fissure-toggle");
+  if (imgFissure) imgFissure.alt = t.lblFissures;
+  setText("inv-toggle-label", t.lblInventory);
+  setText("fissure-toggle-label", t.lblFissuresShort);
+  globalThis.renderGoalsPanel?.();
+}
+
+function updateSelectDropdowns(t) {
+  const updateOptions = (id, dict) => {
+    const select = document.getElementById(id);
+    if (!select || !dict) return;
+    Array.from(select.options).forEach((opt) => {
+      const key = opt.value.toLowerCase();
+      if (dict[key]) opt.innerText = dict[key];
+    });
+  };
+
+  updateOptions("refinement", t.refs);
+  updateOptions("squadSize", t.squads);
+  updateOptions("prime-inv-sort", t.inventory?.primeSort);
+  updateOptions("g-rank", t.rivenRankOpts);
+
+  document.querySelectorAll("#lfgDropdown .dropdown-item[data-lfg]").forEach((item) => {
+    const label = t.lfgOpts?.[item.dataset.lfg];
+    if (label) item.innerText = label;
+  });
+
+  const currentLfgVal = document.getElementById("lfgActivity")?.value;
+  if (currentLfgVal && t.lfgOpts?.[currentLfgVal]) {
+    setText("lfgSelectedText", t.lfgOpts[currentLfgVal]);
+  }
+}
+
+function updateRivenSelects(t) {
+  const phStat = t.lblRivenPos || "+ STAT";
+  const phNeg = t.lblRivenNeg || "- NEGATIVA";
+
+  document.querySelectorAll(".riven-stat-select").forEach((sel) => {
+    const isNeg = sel.classList.contains("negative");
+    const firstOpt = sel.options[0];
+    if (firstOpt?.value === "") {
+      if (isNeg) {
+        firstOpt.innerText = phNeg;
+      } else {
+        const num = sel.id.match(/\d/)?.[0] || "";
+        firstOpt.innerText = `${phStat} ${num}`.trim();
+      }
+    }
+  });
+}
+
+function triggerSideEffects(t) {
+  const modeLfg = document.getElementById("mode-lfg");
+  if (modeLfg && !modeLfg.classList.contains("hidden")) updateLFGUI();
+
+  renderSetTracker();
+  if (state.activeTab === "bounties") renderFarmsTab();
+  if (state.activeTab === "relic") renderFarmRoutes().catch(console.error);
+  if (state.activeTab === "set" && Object.keys(state.itemsDatabase || {}).length) {
+    globalThis.searchSet?.();
+  }
+
+  const relicInput = document.getElementById("relicInput");
+  const tier = relicInput ? relicInput.value.split(" ")[0] : "";
+  if (tier && state.selectedRelic) updateRecommendedMissions(tier);
+  if (state.selectedRelic) manualRelicUpdate();
+
+  generateMessage();
+
+  if (typeof renderInventory === "function") renderInventory();
+  if (typeof renderPrimeInventory === "function") renderPrimeInventory();
+
+  if (ScannerHUD && (ScannerHUD._ultimoTipo || state.squadRun)) {
+    ScannerHUD.updateContext(ScannerHUD._ultimoTipo || "IDLE");
+  }
+
+  const modal = document.getElementById("scan-success-modal");
+  if (modal && !modal.classList.contains("hidden")) {
+    import("./ui.components/ui_scanner_modal.js").then(({ ScannerModal }) => ScannerModal.localizeLabels(modal)).catch(console.error);
+  }
+
+  if (typeof initFissurePanel === "function") initFissurePanel().catch(console.error);
+}
+
+export function updateUILabels() {
+  updateLangButtonVisuals(state.currentLang);
+
+  const t = TEXTS[state.currentLang];
+  if (!t) return;
+
+  updateNavTabs(t);
+  refreshDeeplinkTexts();
+  syncInvToggle(state.activeTab);
+  updateGuideLink(state.activeTab, state.currentLang);
+  updateStaticTexts(t);
+  updateInputsAndContent(t);
+  updateSelectDropdowns(t);
+  updateRivenSelects(t);
+  updateScannerLabels(t);
+  renderOcrEngine();
+  rivensUI?.then((m) => {
+    m.populateRivenSelects();
+    updateRivenSelects(t);
+    m.updateIndexTranslations();
+    if (state.rivenIndexData) m.filterRivenIndex();
+    globalThis.refreshCurrentRivenMetaStats?.();
+  }).catch(console.error);
+  applyArbTexts();
+  renderLFGPresets();
+  renderTradePresets();
+  if (state.activeTab === "vosfor") renderVosforTab().catch(console.error);
+  if (state.activeTab === "ducat" && typeof globalThis.renderDucanatorTab === "function") {
+    globalThis.renderDucanatorTab();
+  }
+  triggerSideEffects(t);
+}
+
+state.subscribe("currentLang", updateUILabels);
+updateUILabels();
+
+function resetLoadingStyle(element) {
+  if (!element) return;
+  element.style.opacity = "1";
+  element.style.pointerEvents = "auto";
+}
+
+export function toggleLangDropdown() {
+  const list = document.getElementById("langOptionsList");
+  if (!list) return;
+  const abierto = !list.classList.toggle("hidden");
+  document.getElementById("langTrigger")?.setAttribute("aria-expanded", String(abierto));
+}
+
+export function setLanguageManual(langCode) {
+  changeLanguage(langCode);
+  updateLangButtonVisuals(langCode);
+  document.getElementById("langOptionsList").classList.add("hidden");
+  document.getElementById("langTrigger")?.setAttribute("aria-expanded", "false");
+}
+
+function updateLangButtonVisuals(lang) {
+  const img = document.getElementById("currentFlag");
+  const txt = document.getElementById("currentLangText");
+
+  if (lang === "es") {
+    img.src = "https://flagcdn.com/24x18/es.png";
+    txt.innerText = "ES";
+  } else if (lang === "ru") {
+    img.src = "https://flagcdn.com/24x18/ru.png";
+    txt.innerText = "RU";
+  } else {
+    img.src = "https://flagcdn.com/24x18/gb.png";
+    txt.innerText = "EN";
+  }
+  img.alt = txt.innerText;
+}
+
+export function bindInputsToState() {
+  const listen = (id, prop) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (el.value !== "") state[prop] = el.value;
+    el.addEventListener("change", (e) => {
+      state[prop] = e.target.value;
+      saveAppState();
+    });
+    el.addEventListener("input", (e) => {
+      state[prop] = e.target.value;
+    });
+  };
+
+  listen("relicInput", "selectedRelic");
+  listen("refinement", "refinement");
+  listen("usernameInput", "username");
+  listen("mrInput", "mr");
+  listen("lfgActivity", "lfgActivity");
+}
+
+export function setupGlobalClickListeners() {
+  bindInputsToState();
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    const fondos = [...document.querySelectorAll(".modal-backdrop[onclick]")]
+      .filter((f) => f.getClientRects().length > 0);
+    fondos.at(-1)?.click();
+  });
+  document.addEventListener("click", (e) => {
+    const target = e.target;
+
+    const langWrapper = document.getElementById("langSelectorWrapper");
+    const langList = document.getElementById("langOptionsList");
+    if (
+      langWrapper &&
+      !langWrapper.contains(target) &&
+      langList &&
+      !langList.classList.contains("hidden")
+    ) {
+      langList.classList.add("hidden");
+    }
+
+    const lfgList = document.getElementById("lfgDropdown");
+    const lfgTrigger =
+      target.closest("[onclick*='toggleLfgDropdown']") ||
+      target.closest(".custom-select-wrapper");
+    if (lfgList && !lfgList.classList.contains("hidden")) {
+      if (!lfgList.contains(target) && !lfgTrigger) {
+        lfgList.classList.add("hidden");
+      }
+    }
+
+    if (globalThis.innerWidth <= 768) {
+      const closeSidePanel = (panelId, btnId) => {
+        const panel = document.getElementById(panelId);
+        const btn = document.getElementById(btnId);
+        if (panel?.classList.contains("open")) {
+          if (!panel.contains(target) && !btn?.contains(target)) {
+            panel.classList.remove("open", "gp-open");
+          }
+        }
+      };
+      closeSidePanel("best-missions-container", "mission-toggle-btn");
+      closeSidePanel("cloud-sync-container", "sync-toggle-btn");
+      closeSidePanel("inventory-container", "inv-toggle-btn");
+      closeSidePanel("goals-panel-container", "goals-toggle-btn");
+    }
+
+    const actionTarget = target.closest("[data-action]");
+    if (actionTarget) {
+      const action = actionTarget.dataset.action;
+      const data = actionTarget.dataset;
+      console.log(`[UI ACTION]: ${action}`, data);
+
+      switch (action) {
+        case "find-relics-for-item":
+          if (typeof globalThis.findRelicsForItem === "function") {
+            globalThis.findRelicsForItem(data.item);
+          }
+          break;
+        case "load-lfg-preset":
+          if (typeof globalThis.loadLFGPreset === "function") {
+            globalThis.loadLFGPreset(parseInt(data.index));
+          }
+          break;
+        case "delete-lfg-preset":
+          if (typeof globalThis.deleteLFGPreset === "function") {
+            globalThis.deleteLFGPreset(parseInt(data.index));
+          }
+          break;
+        case "save-lfg-preset":
+          if (typeof globalThis.saveLFGPreset === "function") {
+            globalThis.saveLFGPreset();
+          }
+          break;
+        case "load-trade-preset":
+          if (typeof globalThis.loadTradePreset === "function") {
+            globalThis.loadTradePreset(parseInt(data.index));
+          }
+          break;
+        case "delete-trade-preset":
+          if (typeof globalThis.deleteTradePreset === "function") {
+            globalThis.deleteTradePreset(parseInt(data.index));
+          }
+          break;
+        case "save-trade-preset":
+          if (typeof globalThis.saveTradePreset === "function") {
+            globalThis.saveTradePreset();
+          }
+          break;
+      }
+    }
+  });
+}
+document.addEventListener("DOMContentLoaded", () => {
+  const contentArea = document.querySelector(".content-area");
+  const footerRelic = document.getElementById("footer-relic");
+
+  if (!contentArea || !footerRelic) return;
+
+  function checkFooterVisibility() {
+    if (contentArea.scrollHeight <= contentArea.clientHeight) {
+      footerRelic.classList.add("footer-visible");
+      return;
+    }
+
+    const scrollBottom = contentArea.scrollTop + contentArea.clientHeight;
+    const distanceToBottom = contentArea.scrollHeight - scrollBottom;
+
+    if (distanceToBottom < 80) {
+      footerRelic.classList.add("footer-visible");
+    } else {
+      footerRelic.classList.remove("footer-visible");
+    }
+  }
+
+  const root = document.documentElement;
+  const header = document.querySelector(".site-header");
+  let pending = false;
+
+  function refresh() {
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(() => {
+      pending = false;
+      const h = footerRelic.offsetHeight;
+      if (h > 0) root.style.setProperty("--footer-relic-h", h + "px");
+      if (header && header.offsetHeight > 0) {
+        root.style.setProperty("--mobile-header-h", header.offsetHeight + "px");
+      }
+      checkFooterVisibility();
+    });
+  }
+
+  contentArea.addEventListener("scroll", checkFooterVisibility, { passive: true });
+  window.addEventListener("resize", refresh);
+
+  if (typeof ResizeObserver === "function") {
+    const ro = new ResizeObserver(refresh);
+    ro.observe(contentArea);
+    ro.observe(footerRelic);
+    if (header) ro.observe(header);
+  }
+
+  new MutationObserver(refresh).observe(contentArea, { childList: true, subtree: true });
+  new MutationObserver(refresh).observe(footerRelic, { attributes: true, attributeFilter: ["style"] });
+
+  refresh();
+});
+
+export function updatePriceUI(element, price) {
+  if (!element) return;
+  element.classList.remove("loading");
+  element.innerHTML = `${price}<span class="plat-icon-inline"></span>`;
+  if (document.getElementById("relic-profit-display")) updateRelicTotal();
+}
+
+function selectRelicFromPreview(relicName) {
+  switchTab("relic");
+  const input = document.getElementById("relicInput");
+  if (input) {
+    input.value = relicName;
+    state.selectedRelic = relicName;
+    manualRelicUpdate();
+  }
+  const clean = relicName.replace(/\s+Relic$/i, "");
+  const hasStatus = Boolean(state.relicStatusDB?.[relicName] || state.relicStatusDB?.[clean]);
+  const t = TEXTS[state.currentLang] || TEXTS.es;
+  let msg = (t.navigatedToRelic || "Navigated to {name}").replace("{name}", relicName);
+  if (hasStatus) msg += ` (${getRelicStatus(relicName).text})`;
+  showToast(msg);
+};
+
+function findRelicsForItem(itemName) {
+  const setInput = document.getElementById("setItemInput");
+  if (setInput) {
+    let searchTerm = itemName;
+    if (itemName.includes("Prime"))
+      searchTerm = itemName.split("Prime")[0].trim() + " Prime";
+    else if (itemName.includes("Vandal"))
+      searchTerm = itemName.split("Vandal")[0].trim() + " Vandal";
+    else if (itemName.includes("Wraith"))
+      searchTerm = itemName.split("Wraith")[0].trim() + " Wraith";
+    else searchTerm = itemName.replaceAll("Blueprint", "").trim();
+
+    setInput.value = searchTerm;
+    switchTab("set");
+    setInput.focus();
+    // input, not keyup: the field listens to oninput
+    setInput.dispatchEvent(new Event("input"));
+  }
+};
+
+exposeGlobals({
+  finishLoading,
+  closeUpdateModal,
+  showCustomConfirm,
+  updatePriceUI,
+  manualRelicUpdate,
+  openUpdateHistory,
+
+  handleInvSearch: (val) => {
+    state.invSearchVal = val.toLowerCase().trim();
+    renderInventory();
+  },
+  selectRelicFromPreview,
+  findRelicsForItem,
+}, "ui.js");
+
+export { checkUpdates, initGlobalTooltipSystem, initDisclaimerSystem, closeUpdateModal } from "./ui.components/ui_components.js";

@@ -1,0 +1,542 @@
+#riven-appraisal-hud {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    max-height: calc(100vh - 70px);
+}
+
+.riven-hud-card {
+    background: rgba(9, 11, 18, 0.95);
+    border: 1px solid rgba(208, 96, 255, 0.45);
+    border-radius: 8px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.75),
+                inset 0 1px 0 rgba(208, 96, 255, 0.1),
+                0 0 15px rgba(208, 96, 255, 0.1);
+    overflow: hidden;
+    animation: slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    display: flex;
+    flex-direction: column;
+    max-height: inherit;
+}
+
+.riven-hud-card.comparison {
+    border-color: rgba(0, 229, 255, 0.45);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.75),
+                inset 0 1px 0 rgba(0, 229, 255, 0.1),
+                0 0 15px rgba(0, 229, 255, 0.1);
+}
+
+.riven-hud-header {
+    background: linear-gradient(135deg, #0b0716 0%, #120a22 100%);
+    border-bottom: 1px solid rgba(208, 96, 255, 0.2);
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.riven-hud-card.comparison .riven-hud-header {
+    background: linear-gradient(135deg, #05101a 0%, #081a29 100%);
+    border-bottom: 1px solid rgba(0, 229, 255, 0.2);
+}
+
+.riven-hud-header .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #d060ff;
+    box-shadow: 0 0 8px #d060ff;
+    display: inline-block;
+    margin-right: 8px;
+}
+
+.riven-hud-header .dot.comp {
+    background: #00e5ff;
+    box-shadow: 0 0 8px #00e5ff;
+}
+
+.riven-hud-header .title {
+    font-size: 0.72em;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: #d060ff;
+}
+
+.riven-hud-card.comparison .riven-hud-header .title {
+    color: #00e5ff;
+}
+
+.riven-hud-header .close-btn {
+    background: none;
+    border: none;
+    color: #705580;
+    font-size: 0.85em;
+    cursor: pointer;
+    transition: color 0.2s;
+    padding: 2px 6px;
+}
+
+.riven-hud-header .close-btn:hover {
+    color: #ff4d4d;
+}
+
+.riven-hud-body {
+    padding: 10px 12px;
+    overflow-y: auto;
+}
+
+.riven-weapon-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+}
+
+.riven-weapon-row .weapon-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.95em;
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.5);
+}
+
+.riven-weapon-row > :last-child {
+    flex-shrink: 0;
+}
+
+.riven-weapon-row .rolls-badge {
+    background: rgba(208, 96, 255, 0.12);
+    border: 1px solid rgba(208, 96, 255, 0.35);
+    color: #d060ff;
+    font-size: 0.6em;
+    font-weight: 900;
+    padding: 2px 6px;
+    border-radius: 10px;
+    letter-spacing: 0.5px;
+}
+
+.riven-hud-stats-list {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.04);
+    border-radius: 6px;
+    padding: 5px 6px;
+    margin-bottom: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.hud-cab {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    min-width: 0;
+    white-space: nowrap;
+    line-height: 1.2;
+    background: rgba(208, 96, 255, 0.06);
+    border: 1px solid rgba(208, 96, 255, 0.2);
+    border-radius: 6px;
+    padding: 4px 10px;
+    margin-bottom: 8px;
+}
+
+.hud-cab .lbl {
+    font-size: 0.6em;
+    font-weight: 800;
+    color: #c080e0;
+    letter-spacing: 1px;
+}
+
+.hud-cab .val {
+    font-size: 1.15em;
+    font-weight: 900;
+    color: #ffd700;
+    text-shadow: 0 0 12px rgba(255, 215, 0, 0.25);
+}
+
+.hud-cab .rango {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 0.72em;
+    color: #8a7aa0;
+}
+
+.hud-cab-grado {
+    font-size: 0.72em;
+    font-weight: 700;
+    color: #8a7aa0;
+}
+
+.hud-cab-grado b {
+    font-size: 1.6em;
+    font-weight: 900;
+    margin-right: 3px;
+    color: var(--gc, #fff);
+    text-shadow: 0 0 10px color-mix(in srgb, var(--gc, #fff) 40%, transparent);
+}
+
+.hud-fila {
+    min-width: 0;
+    padding: 1px 0 1px 6px;
+    border-left: 2px solid var(--tas-cal, #6f6a78);
+    font-size: 0.78em;
+}
+
+.hud-fila-cab,
+.hud-fila-pie {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+
+.hud-fila-cab {
+    line-height: 1.15;
+}
+
+.hud-fila-pie {
+    margin-top: 1px;
+    font-size: 0.8em;
+    line-height: 1.1;
+}
+
+.hud-texto {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 600;
+    color: #00ff88;
+}
+
+.hud-fila.neg .hud-texto {
+    color: #ff6b6b;
+}
+
+.hud-calidad {
+    flex-shrink: 0;
+    font-size: 0.72em;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    line-height: 1.2;
+    padding: 0 4px;
+    border: 1px solid var(--tas-cal, #6f6a78);
+    border-radius: 3px;
+    color: var(--tas-cal, #6f6a78);
+    white-space: nowrap;
+}
+
+.hud-fila.tas-cal-top .hud-calidad,
+.hud-fila.tas-cal-ruinosa .hud-calidad {
+    background: var(--tas-cal);
+    color: #000;
+}
+
+.hud-fila.tas-cal-sindato .hud-calidad {
+    border-style: dashed;
+}
+
+.hud-medidor {
+    position: relative;
+    flex: 0 0 40%;
+    height: 3px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.hud-relleno {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--pos);
+    border-radius: 2px;
+    background: var(--tas-niv, #6f6a78);
+    opacity: 0.75;
+}
+
+.hud-corte {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--c1);
+    width: 1px;
+    background: rgba(255, 255, 255, 0.35);
+}
+
+.hud-corte-2 {
+    left: var(--c2);
+}
+
+.hud-marca {
+    position: absolute;
+    top: -2px;
+    left: var(--pos);
+    width: 3px;
+    height: 7px;
+    border-radius: 1px;
+    background: #fff;
+    transform: translateX(-50%);
+}
+
+.hud-nivel {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 700;
+    color: var(--tas-niv, #9a8db0);
+}
+
+.hud-fila.tas-atenuado .hud-medidor {
+    opacity: 0.35;
+}
+
+.hud-fila.tas-atenuado .hud-nivel {
+    color: #9a8db0;
+    font-weight: 500;
+}
+
+.riven-hud-card.comparison .hud-fila {
+    padding: 0 0 0 5px;
+    font-size: 0.66em;
+}
+
+.riven-hud-card.comparison .hud-fila-cab {
+    line-height: 1.1;
+}
+
+.riven-hud-card.comparison .hud-fila-pie {
+    font-size: 0.82em;
+    line-height: 1.05;
+}
+
+.riven-hud-card.comparison .hud-medidor {
+    flex-basis: 30%;
+}
+
+.hud-metrics-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-bottom: 4px;
+}
+
+.hud-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(0, 0, 0, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 0.68em;
+    white-space: nowrap;
+}
+
+.hud-chip.ml {
+    border-color: rgba(179, 154, 255, 0.35);
+}
+
+.hud-chip.score {
+    border-color: rgba(0, 229, 255, 0.25);
+}
+
+.hud-chip span {
+    font-size: 0.8em;
+    color: #5a6578;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+}
+
+.hud-chip strong {
+    color: #ddd;
+    font-weight: 800;
+}
+
+.hud-chip em {
+    font-style: normal;
+    font-size: 0.85em;
+    color: #8a7aa0;
+}
+
+.hud-chip.ml span,
+.hud-chip.ml strong {
+    color: #b39aff;
+}
+
+.hud-chip.score span,
+.hud-chip.score strong {
+    color: #00e5ff;
+}
+
+.hud-cap-btn {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 4px;
+    color: #ccc;
+    font-size: 0.7em;
+    padding: 1px 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.hud-cap-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+}
+
+.riven-hud-actions {
+    margin-top: 10px;
+}
+
+.riven-hud-actions .action-btn {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #889bb0;
+    font-size: 0.7em;
+    font-weight: 700;
+    padding: 8px;
+    cursor: pointer;
+    border-radius: 5px;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+}
+
+.riven-hud-actions .action-btn:hover {
+    background: rgba(255, 255, 255, 0.07);
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+.riven-hud-actions .action-btn.primary {
+    background: rgba(208, 96, 255, 0.15);
+    border-color: rgba(208, 96, 255, 0.5);
+    color: #e2a0ff;
+    font-weight: 800;
+    box-shadow: 0 0 10px rgba(208, 96, 255, 0.1);
+}
+
+.riven-hud-actions .action-btn.primary:hover {
+    background: rgba(208, 96, 255, 0.25);
+    border-color: rgba(208, 96, 255, 0.7);
+    color: #fff;
+    box-shadow: 0 0 16px rgba(208, 96, 255, 0.25);
+}
+
+.comp-col {
+    flex: 1;
+    background: rgba(255,255,255,0.015);
+    border: 1px solid rgba(255, 255, 255, 0.04);
+    border-radius: 6px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    transition: all 0.2s;
+}
+
+.comp-col.winner {
+    background: rgba(0, 229, 255, 0.03);
+    border-color: rgba(0, 229, 255, 0.35);
+    box-shadow: 0 0 12px rgba(0, 229, 255, 0.08);
+}
+
+.comp-col .col-title {
+    font-size: 0.6em;
+    font-weight: 800;
+    color: #888;
+    text-align: center;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    padding-bottom: 4px;
+    margin-bottom: 4px;
+}
+
+.comp-col.winner .col-title {
+    color: #00e5ff;
+}
+
+.comp-col .col-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-height: 48px;
+    margin-bottom: 4px;
+}
+
+.comp-col .col-hero {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 4px;
+}
+
+.comp-col .col-price-big {
+    font-size: 1.05em;
+    font-weight: 900;
+    color: #ffd700;
+    white-space: nowrap;
+}
+
+.comp-col .col-score-sm {
+    font-size: 0.62em;
+    color: #aaa;
+    white-space: nowrap;
+}
+
+.comp-col .col-score-sm strong {
+    color: #eee;
+}
+
+.comp-col.winner .col-price-big {
+    color: #00e5ff;
+    text-shadow: 0 0 8px rgba(0, 229, 255, 0.4);
+}
+
+.comp-col.winner .col-score-sm strong {
+    color: #00e5ff;
+}
+
+.comp-verdict-chip {
+    background: rgba(0, 229, 255, 0.1);
+    border: 1px solid rgba(0, 229, 255, 0.35);
+    color: #00e5ff;
+    font-size: 0.6em;
+    font-weight: 900;
+    padding: 2px 8px;
+    border-radius: 999px;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+    #riven-appraisal-hud {
+        max-height: calc(100vh - 70px);
+    }
+
+    .comp-col .col-title,
+    .comp-col .col-score-sm {
+        font-size: 0.58em;
+    }
+
+    .comp-col .col-price-big {
+        font-size: 0.9em;
+    }
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

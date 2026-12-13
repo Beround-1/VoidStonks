@@ -1,0 +1,75 @@
+
+deploy/bakkk.js
+/robots.txt
+/INVENTARIO
+.stylelintrc.json
+deploy/.wrangler/cache/wrangler-account.json
+deploy/.wrangler/cache/pages.json
+/.wrangler
+worker-code-proposed.js
+/antiguo
+deploy/assets/json/metastats.json.bak
+.cursorrules
+.agents/
+.agents/
+.agents/
+skills-lock.json
+.vscode/settings.json
+/deploy/js/tests
+deploy/temp_inspect.html
+# scripts-actu ignorado SALVO lo que necesita el workflow retrain-ml.yml en CI
+# (regla /dir a secas impediría re-incluir hijos; por eso /dir/* + negaciones)
+/scripts-actu/*
+# build-dist.mjs lo necesita el workflow deploy.yml en CI (minifica deploy/ -> dist/).
+!/scripts-actu/build-dist.mjs
+!/scripts-actu/release.mjs
+!/scripts-actu/ML-rivenvaluation/
+/scripts-actu/ML-rivenvaluation/*
+# Re-incluir SOLO los scripts .py (los que necesita retrain-ml.yml en CI). El .venv,
+# exp_matrix.pkl, *.json y demás pesados siguen ignorados (solo se un-ignora *.py directo).
+!/scripts-actu/ML-rivenvaluation/*.py
+/scripts-actu/ML-rivenvaluation/test_*.py
+# Log de progreso del reentreno (una entrada por run): debe persistir en el repo para acumular
+# histórico; el workflow retrain-ml.yml lo commitea.
+!/scripts-actu/ML-rivenvaluation/metrics_history.json
+!/scripts-actu/ML-rivenvaluation/de_semanal.jsonl
+!/scripts-actu/ML-rivenvaluation/dispo_antes_44_1_3.json
+scripts-actu/img/
+# tests/ SÍ se versiona: las reglas de arquitectura solo sirven si el test que las
+# comprueba viaja con el repo. Fuera quedan los volcados de depuración sueltos, que no los
+# usa ningún test (1,7 MB). El fixture de _fixtures/ sí entra: lo necesitan 3 tests de OCR.
+tests/_debug_user*.png
+deploy/rootCA.crt
+/.codebase-memory
+deploy/rootCA.pem
+certs/dev-key.pem
+certs/dev.pem
+# El package.json de la raíz se versiona junto con tests/: sin él no viajan `npm test`,
+# `npm run lint` ni `npm run baseline:arquitectura`, y las reglas se quedan sin forma de
+# ejecutarse en otra máquina.
+dist/
+node_modules/
+wf-parser.js
+
+# Documentación y notas: ni la app, ni los tests ni los workflows leen ningún .md (los que citan
+# los tests son comentarios; appraisal_results.md y model_comparison.md los genera el código).
+*.md
+!README.md
+
+# Lo reescribe tests/appraisal-comparison.test.mjs en cada `npm test`.
+tests/appraisal_results.json
+
+# Sueltos de la raíz que no usa nadie: la app y los tests leen deploy/js/eng.traineddata, y el
+# parser de EE.log de la app vive en deploy/js.
+/eng.traineddata
+/ee-log-*.js
+/data/
+/informes5/
+/extension.crx
+# Claves privadas.
+*.pem
+__pycache__/
+*.pyc
+.github/readme/originales/
+.ocr-*/
+/workers/
