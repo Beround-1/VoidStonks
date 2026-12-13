@@ -36,7 +36,7 @@ function priceEstimate(entries) {
   return null;
 }
 
-function rank(days, catalog) {
+function rank(days, catalog, namesRu) {
   const items = new Map();
   for (const data of days) {
     for (const rows of Object.values(data)) {
@@ -54,6 +54,7 @@ function rank(days, catalog) {
   return Array.from(items.values(), ({ item, rows }) => ({
     slug: item.slug,
     name: item.i18n.en.name,
+    nameRu: namesRu[item.slug],
     rank: rows[0].mod_rank ?? null,
     subtype: rows[0].subtype ?? null,
     prime: item.tags?.includes("prime") || false,
@@ -67,8 +68,13 @@ let latest = await loadDay(day(lag));
 while (!latest && lag < 3) latest = await loadDay(day(++lag));
 if (!latest) throw new Error("No recent Warframe Market history");
 const dates = Array.from({ length: 7 }, (_, i) => day(lag + i));
-const [catalog, ...earlier] = await Promise.all([
+const previous = await readFile(output, "utf8").then(JSON.parse).catch(() => null);
+const locale = fetch("https://raw.githubusercontent.com/WFCD/warframe-items/master/data/json/i18n/ru.json", {
+  signal: AbortSignal.timeout(15_000),
+}).then(response => response.ok ? response.json() : {}).catch(() => ({}));
+const [catalog, translations, ...earlier] = await Promise.all([
   get("item_data/items.json"),
+  locale,
   ...dates.slice(1).map(loadDay),
 ]);
 const allDays = [latest, ...earlier];
@@ -76,11 +82,39 @@ if (!Array.isArray(catalog) || !allDays.every(data => data && Object.keys(data).
   throw new Error("Incomplete Warframe Market history");
 }
 const byId = new Map(catalog.map(item => [item.id, item]));
+const namesRu = Object.create(null);
+for (const saved of Object.values(previous?.periods || {})) {
+  for (const item of [...saved.all, ...saved.prime]) {
+    if (item.nameRu) namesRu[item.slug] = item.nameRu;
+  }
+}
+for (const item of catalog) {
+  const name = item.i18n.ru?.name || translations[item.gameRef]?.name;
+  if (name) namesRu[item.slug] = name;
+}
+const primeParts = {
+  Blueprint: "Чертёж",
+  "Neuroptics Blueprint": "Чертёж нейрооптики",
+  "Systems Blueprint": "Чертёж системы",
+  "Chassis Blueprint": "Чертёж каркаса",
+  Barrel: "Ствол",
+  Receiver: "Ствольная коробка",
+  Stock: "Приклад",
+  Blade: "Клинок",
+  Handle: "Рукоять",
+};
+const namesByEnglish = new Map(catalog.filter(item => item.tags?.includes("set"))
+  .map(item => [item.i18n.en?.name, namesRu[item.slug]]));
+for (const item of catalog) {
+  if (!item.tags?.includes("prime") || namesRu[item.slug]) continue;
+  const match = item.i18n.en?.name.match(/^(.+? Prime) (.+)$/);
+  const base = match && namesByEnglish.get(`${match[1]} Set`);
+  if (base && primeParts[match[2]]) namesRu[item.slug] = `${base} · ${primeParts[match[2]]}`;
+}
 const periods = Object.fromEntries([["day", [latest]], ["week", allDays]].map(([key, days]) => {
-  const rows = rank(days, byId);
+  const rows = rank(days, byId, namesRu);
   return [key, { all: rows.slice(0, 30), prime: rows.filter(row => row.prime) }];
 }));
-const previous = await readFile(output, "utf8").then(JSON.parse).catch(() => null);
 if (!previous?.through || previous.through <= dates[0]) {
   await writeFile(temp, JSON.stringify({ through: dates[0], since: dates[6], periods }) + "\n");
   await rename(temp, output);

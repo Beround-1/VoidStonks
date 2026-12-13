@@ -8,7 +8,9 @@ test("retries failed history and filters Prime parts by active relics", async (t
   const common = { rank: null, subtype: null, price: 12, volume: 100 };
   const available = { ...common, slug: "test_prime_blueprint", name: "Test Prime Blueprint", prime: true };
   const vaulted = { ...common, slug: "old_prime_blueprint", name: "Old Prime Blueprint", prime: true };
-  const all = [available, vaulted, { ...common, slug: "example_arcane", name: "Example Arcane" }];
+  const all = [available, vaulted, {
+    ...common, slug: "example_arcane", name: "Example Arcane", nameRu: "Пример мистификатора",
+  }, { ...common, slug: "lith_a1_relic", name: "Lith A1 Relic" }];
   const history = {
     through: "2026-12-12",
     since: "2026-12-06",
@@ -43,6 +45,7 @@ test("retries failed history and filters Prime parts by active relics", async (t
   filter.value = "all";
   filter.onchange();
   assert.match(results.innerHTML, /Old Prime Blueprint/);
-  assert.match(results.innerHTML, /Example Arcane/);
+  assert.match(results.innerHTML, />Пример мистификатора<\/a>/);
+  assert.match(results.innerHTML, />Реликвия Lith A1<\/a>/);
   assert.match(results.innerHTML, /Где добыть/);
 });

@@ -46,7 +46,7 @@ export function resolveSetName(raw) {
   return null;
 }
 
-export function farmLinkHtml(label, kind = "auto") {
+export function farmLinkHtml(label, kind = "auto", displayLabel = label) {
   let resolvedKind = null;
   let target = null;
   if (kind === "relic" || kind === "auto") {
@@ -68,7 +68,7 @@ export function farmLinkHtml(label, kind = "auto") {
     resolvedKind === "relic"
       ? ` data-tooltip-relic="${escapeHTML(target)}" aria-label="${escapeHTML(`${title}: ${label}`)}"`
       : ` title="${escapeHTML(title)}"`;
-  return `<button type="button" class="farm-link" data-farm-kind="${resolvedKind}" data-farm-target="${escapeHTML(target)}"${extraAttrs}>${escapeHTML(label)}</button>`;
+  return `<button type="button" class="farm-link" data-farm-kind="${resolvedKind}" data-farm-target="${escapeHTML(target)}"${extraAttrs}>${escapeHTML(displayLabel)}</button>`;
 }
 
 export function initFarmLinks() {
