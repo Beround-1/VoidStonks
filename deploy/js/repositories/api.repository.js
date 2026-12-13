@@ -19,6 +19,12 @@ async function fetchWithTimeout(url, options = {}) {
 
 // worker ttl does not reach the browser, so the client declares data lifetimes
 
+export async function fetchFarmMarketHistory() {
+    const response = await fetchWithTimeout("assets/json/farm-market.json", { cache: "no-cache" });
+    if (!response.ok) throw new Error(`Market history HTTP ${response.status}`);
+    return response.json();
+}
+
 async function fetchRotating(query, { force = false, timeout = 15000, cache = "no-cache" } = {}) {
     let url = `${WORKER_URL}?${query}`;
     if (force) url += `&_cb=${Date.now()}`;

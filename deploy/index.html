@@ -91,7 +91,7 @@
   <link rel="stylesheet" href="css/components/riven-tasacion.css?v=1.0" />
   <link rel="stylesheet" href="css/components/vosfor.css?v=1.9" />
   <link rel="stylesheet" href="css/components/orders.css?v=1.6" />
-  <link rel="stylesheet" href="css/components/lich-weapons.css?v=1.1" />
+  <link rel="stylesheet" href="css/components/lich-weapons.css?v=1.2" />
   <link rel="stylesheet" href="css/components/traders.css?v=4.3" />
   <link rel="stylesheet" href="css/components/goals.css?v=1.0" />
   <link rel="stylesheet" href="css/components/hoy.css?v=1.0" />
@@ -1116,6 +1116,11 @@
             aria-selected="true" onclick="globalThis.switchFarmsSubview('goals')">
             <span class="farms-sub-label">Metas</span>
           </button>
+          <button type="button" class="farms-sub-btn" data-subview="market" role="tab"
+            aria-controls="farm-market-container" id="farm-market-tab"
+            aria-selected="false" onclick="globalThis.switchFarmsSubview('market')">
+            <span class="farms-sub-label">Qué farmear</span>
+          </button>
           <button type="button" class="farms-sub-btn" data-subview="bounties" role="tab"
             aria-selected="false" onclick="globalThis.switchFarmsSubview('bounties')">
             <span class="farms-sub-label">Contratos</span>
@@ -1131,6 +1136,7 @@
         </div>
         <div id="invasions-banner" class="hidden"></div>
         <div id="goals-container"></div>
+        <section id="farm-market-container" class="hidden" role="tabpanel" aria-labelledby="farm-market-tab"></section>
         <div id="bounties-list-container" class="fissures-scroll-area hidden" style="overflow: visible">
           <div style="text-align: center; padding: 20px; color: #9aa">
             <div class="spinner" style="margin: 0 auto 10px auto"></div>

@@ -47,6 +47,58 @@
     white-space: nowrap;
 }
 
+.farm-market-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
+}
+
+.farm-market-controls select {
+    max-width: 100%;
+    padding: 6px;
+    color: inherit;
+    background: var(--wf-card);
+    border: 1px solid var(--wf-border-ctl);
+    border-radius: var(--radius-box);
+    font: inherit;
+}
+
+.farm-market-table {
+    overflow-x: auto;
+    background: var(--wf-card);
+    border: 1px solid var(--wf-border-ctl);
+    border-radius: var(--radius-box);
+}
+
+.farm-market-table table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.farm-market-table th,
+.farm-market-table td {
+    padding: 10px;
+    text-align: start;
+    border-bottom: 1px solid var(--wf-border-ctl);
+}
+
+.farm-market-table td:nth-child(2),
+.farm-market-table td:nth-child(3) {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 620px) {
+    .farms-subnav {
+        flex-wrap: wrap;
+    }
+
+    .farms-subnav .farms-sub-btn {
+        flex-basis: 26%;
+    }
+}
+
 #invasions-banner {
     margin: -6px 5px 14px;
     padding: 8px 12px;

@@ -1,0 +1,48 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { loadFarmMarket } from "../deploy/js/services/farms/farm_market.service.js";
+import { renderFarmMarket } from "../deploy/js/ui.components/farms/ui_farm_market.js";
+import { state } from "../deploy/js/state.js";
+
+test("retries failed history and filters Prime parts by active relics", async (t) => {
+  const common = { rank: null, subtype: null, price: 12, volume: 100 };
+  const available = { ...common, slug: "test_prime_blueprint", name: "Test Prime Blueprint", prime: true };
+  const vaulted = { ...common, slug: "old_prime_blueprint", name: "Old Prime Blueprint", prime: true };
+  const all = [available, vaulted, { ...common, slug: "example_arcane", name: "Example Arcane" }];
+  const history = {
+    through: "2026-12-12",
+    since: "2026-12-06",
+    periods: { week: { all, prime: [available, vaulted] } },
+  };
+  let attempts = 0;
+  t.mock.method(globalThis, "fetch", async () => {
+    return ++attempts === 1 ? new Response(null, { status: 503 }) : Response.json(history);
+  });
+  assert.equal(await loadFarmMarket(), null);
+  const pending = loadFarmMarket();
+  assert.equal(loadFarmMarket(), pending);
+  assert.deepEqual(await pending, history);
+
+  const period = {};
+  const filter = {};
+  const results = {};
+  const selectors = { "[data-market-period]": period, "[data-market-filter]": filter, "[data-market-results]": results };
+  globalThis.document = { getElementById: () => ({ querySelector: selector => selectors[selector] }) };
+  state.currentLang = "ru";
+  state.relicsDatabase = { "Lith A1": [], "Lith B2": [] };
+  state.relicStatusDB = { "Lith A1": "active", "Lith B2": "vaulted" };
+  state.itemsDatabase = {
+    [available.name]: [{ relic: "Lith A1" }],
+    [vaulted.name]: [{ relic: "Lith B2" }],
+  };
+
+  await renderFarmMarket();
+  assert.match(results.innerHTML, /Test Prime Blueprint/);
+  assert.match(results.innerHTML, /data-farm-target="Lith A1"/);
+  assert.doesNotMatch(results.innerHTML, /Old Prime Blueprint|Example Arcane/);
+  filter.value = "all";
+  filter.onchange();
+  assert.match(results.innerHTML, /Old Prime Blueprint/);
+  assert.match(results.innerHTML, /Example Arcane/);
+  assert.match(results.innerHTML, /Где добыть/);
+});
