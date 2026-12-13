@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { loadFarmMarket } from "../deploy/js/services/farms/farm_market.service.js";
+import { farmMarketMetrics, loadFarmMarket } from "../deploy/js/services/farms/farm_market.service.js";
 import { renderFarmMarket } from "../deploy/js/ui.components/farms/ui_farm_market.js";
 import { state } from "../deploy/js/state.js";
 
@@ -28,7 +28,10 @@ test("retries failed history and filters Prime parts by active relics", async (t
   const period = {};
   const filter = {};
   const results = {};
-  const selectors = { "[data-market-period]": period, "[data-market-filter]": filter, "[data-market-results]": results };
+  const selectors = {
+    "[data-market-period]": period, "[data-market-filter]": filter, "[data-market-results]": results,
+    "[data-market-sort]": {}, "[data-market-pro]": {},
+  };
   globalThis.document = { getElementById: () => ({ querySelector: selector => selectors[selector] }) };
   state.currentLang = "ru";
   state.relicsDatabase = { "Lith A1": [], "Lith B2": [] };
@@ -48,4 +51,31 @@ test("retries failed history and filters Prime parts by active relics", async (t
   assert.match(results.innerHTML, />Пример мистификатора<\/a>/);
   assert.match(results.innerHTML, />Реликвия Lith A1<\/a>/);
   assert.match(results.innerHTML, /Где добыть/);
+});
+
+test("Pro analytics compare the latest day, price all required set parts and use active fissures", () => {
+  const set = "Sample Prime";
+  const part = "Sample Prime Blade";
+  const other = "Sample Prime Handle";
+  state.setsDatabase = { [set]: [part, other] };
+  state.primeManifest = [{ name: set, components: [{ name: "Blade", itemCount: 2 }] }];
+  state.relicStatusDB = { "Lith A1": "active", "Meso B2": "vaulted" };
+  state.itemsDatabase = {
+    [part]: [{ relic: "Lith A1", rarity: "Rare" }, { relic: "Meso B2", rarity: "Common" }],
+    [other]: [{ relic: "Lith A1", rarity: "Rare" }],
+  };
+  state.refinement = "Rad";
+  state.squadSize = 1;
+  const expiry = new Date(Date.now() + 3_600_000).toISOString();
+  const prices = [{ name: part, price: 20 }, { name: other, price: 10 }];
+  const fissures = [{ tier: "Lith", type: "Capture", expiry }, { tier: "Meso", type: "Capture", expiry }];
+  const item = { name: `${set} Set`, prime: true, price: 65, demand: { latest: 80, previousSix: 120 } };
+  const result = farmMarketMetrics(prices, fissures)(item, set);
+  assert.equal(result.demand, 4);
+  assert.equal(result.premium, 15);
+  assert.ok(Math.abs(result.rate - 65) < 1e-8);
+  assert.equal(farmMarketMetrics(prices.slice(0, 1), fissures)(item, set).premium, null);
+  const expired = [{ tier: "Lith", type: "Capture", expiry: "2020-01-01" }];
+  const thin = { ...item, demand: { latest: 100, previousSix: 1 } };
+  assert.deepEqual(farmMarketMetrics(prices, expired)(thin, set), { demand: null, rate: null, premium: 15 });
 });

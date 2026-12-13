@@ -111,9 +111,23 @@ for (const item of catalog) {
   const base = match && namesByEnglish.get(`${match[1]} Set`);
   if (base && primeParts[match[2]]) namesRu[item.slug] = `${base} · ${primeParts[match[2]]}`;
 }
-const periods = Object.fromEntries([["day", [latest]], ["week", allDays]].map(([key, days]) => {
-  const rows = rank(days, byId, namesRu);
-  return [key, { all: rows.slice(0, 30), prime: rows.filter(row => row.prime) }];
+const variantKey = ({ slug, rank, subtype }) => JSON.stringify([slug, rank, subtype]);
+const daily = rank([latest], byId, namesRu);
+const weekly = rank(allDays, byId, namesRu);
+const todayVolume = new Map(daily.map(row => [variantKey(row), row.volume]));
+const demand = new Map(weekly.map(row => {
+  const key = variantKey(row);
+  const latest = todayVolume.get(key) ?? 0;
+  return [key, { latest, previousSix: row.volume - latest }];
+}));
+
+const periods = Object.fromEntries([["day", daily], ["week", weekly]].map(([key, rows]) => {
+  for (const row of rows) row.demand = demand.get(variantKey(row));
+  const trending = rows.filter(row => row.demand.previousSix >= 30)
+    .sort((a, b) => b.demand.latest / b.demand.previousSix - a.demand.latest / a.demand.previousSix)
+    .slice(0, 60);
+  const selected = new Set([...rows.slice(0, 120), ...trending]);
+  return [key, { all: rows.filter(row => selected.has(row)), prime: rows.filter(row => row.prime) }];
 }));
 if (!previous?.through || previous.through <= dates[0]) {
   await writeFile(temp, JSON.stringify({ through: dates[0], since: dates[6], periods }) + "\n");

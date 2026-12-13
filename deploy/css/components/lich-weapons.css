@@ -110,6 +110,83 @@
     font-weight: 600;
 }
 
+.farm-market-controls .farm-market-pro-toggle {
+    display: flex;
+    min-height: 38px;
+    align-self: end;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 10px;
+    color: #eef2f6;
+    border: 1px solid color-mix(in srgb, var(--market-accent) 42%, var(--market-line));
+    border-radius: var(--radius-box);
+    cursor: pointer;
+}
+
+.farm-market-pro-toggle:has(input:checked) {
+    background: color-mix(in srgb, var(--market-accent) 13%, var(--wf-card));
+}
+
+.farm-market-pro-toggle input {
+    margin: 0;
+    accent-color: var(--market-accent);
+}
+
+.farm-market-method {
+    margin-top: 10px;
+    padding: 9px 12px;
+    color: var(--market-muted);
+    background: var(--wf-card);
+    border: 1px solid var(--market-line);
+    border-radius: var(--radius-box);
+    font-size: .82rem;
+}
+
+.farm-market-method summary {
+    cursor: pointer;
+}
+
+.farm-market-method dl {
+    display: grid;
+    gap: 8px;
+    margin: 12px 0 3px;
+}
+
+.farm-market-method dt {
+    color: #eef2f6;
+    font-weight: 700;
+}
+
+.farm-market-method dd,
+.farm-market-signals dd {
+    margin: 0;
+}
+
+.farm-market-signals {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0;
+}
+
+.farm-market-signals dt {
+    color: var(--market-muted);
+    font-size: .68rem;
+    white-space: nowrap;
+}
+
+.farm-market-signals dd {
+    color: #f6e5be;
+    font-size: .86rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.farm-market-table-pro th,
+.farm-market-table-pro td {
+    padding-inline: 10px;
+}
+
 .farm-market-meta {
     padding: 13px 2px 9px;
     color: var(--market-muted);
@@ -301,6 +378,11 @@
 
     .farm-market-table tbody td:last-child {
         grid-column: 1 / -1;
+    }
+
+    .farm-market-table-pro .farm-market-pro-cell {
+        padding-top: 8px;
+        border-top: 1px solid var(--market-line);
     }
 
     .farm-market-table :is(.farm-market-volume, .farm-market-price) {
