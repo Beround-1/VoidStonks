@@ -6735,13 +6735,17 @@ button[onclick*="importInventory"]:hover {
 }
 
 
-.lang-en {
+.lang-en,
+.lang-ru {
   display: none;
 }
-body[data-lang="en"] .lang-en {
+body[data-lang="en"] .lang-en,
+body[data-lang="ru"] .lang-ru {
   display: revert;
 }
-body[data-lang="en"] .lang-es {
+body[data-lang="en"] .lang-es,
+body[data-lang="ru"] .lang-es,
+body[data-lang="ru"] .lang-en {
   display: none;
 }
 
@@ -6894,7 +6898,8 @@ body[data-lang="en"] .lang-es {
 }
 @media (max-width: 768px) {
   .header-guide-cta .lang-es,
-  .header-guide-cta .lang-en {
+  .header-guide-cta .lang-en,
+  .header-guide-cta .lang-ru {
     display: none !important;
   }
   .header-guide-cta::after {
@@ -6903,21 +6908,29 @@ body[data-lang="en"] .lang-es {
   body[data-lang="en"] .header-guide-cta::after {
     content: "Guide";
   }
+  body[data-lang="ru"] .header-guide-cta::after {
+    content: "Гайд";
+  }
   .header-guide-cta {
     padding: 6px 10px;
   }
 }
 .header-guide-cta .lang-en,
-.header-guide-cta .lang-es {
+.header-guide-cta .lang-es,
+.header-guide-cta .lang-ru {
   display: inline;
 }
-body[data-lang="en"] .header-guide-cta .lang-es {
+body[data-lang="en"] .header-guide-cta .lang-es,
+body[data-lang="ru"] .header-guide-cta .lang-es,
+body[data-lang="ru"] .header-guide-cta .lang-en {
   display: none;
 }
-.header-guide-cta .lang-en {
+.header-guide-cta .lang-en,
+.header-guide-cta .lang-ru {
   display: none;
 }
-body[data-lang="en"] .header-guide-cta .lang-en {
+body[data-lang="en"] .header-guide-cta .lang-en,
+body[data-lang="ru"] .header-guide-cta .lang-ru {
   display: inline;
 }
 

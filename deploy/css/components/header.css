@@ -19,6 +19,7 @@
 
 .site-header {
     width: 100%;
+    box-sizing: border-box;
     background: rgba(10, 12, 16, 0.98);
     backdrop-filter: blur(12px);
     border-bottom: 2px solid var(--active-theme-color, #333);

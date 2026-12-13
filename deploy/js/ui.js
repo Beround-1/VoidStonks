@@ -275,7 +275,7 @@ function updateNavTabs(t) {
   setText("tab-more-text", t.menuMore || "Más");
   document
     .getElementById("tab-fan")
-    ?.setAttribute("aria-label", state.currentLang === "en" ? "More tabs" : "Más pestañas");
+    ?.setAttribute("aria-label", state.currentLang === "en" ? "More tabs" : state.currentLang === "ru" ? "Ещё вкладки" : "Más pestañas");
   updateTabSubtitle(state.activeTab);
   updateDucatFilterLabels(t);
 }
