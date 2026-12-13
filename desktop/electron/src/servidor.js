@@ -126,8 +126,8 @@ export async function arrancaServidor({ raizApp, raizOverlay, desde = PRIMER_PUE
       },
     };
   }
-  const es = String(idioma || "").toLowerCase().startsWith("es");
-  throw new Error(es
-    ? `Los puertos ${desde}-${hasta} están ocupados.`
-    : `Ports ${desde}-${hasta} are in use.`);
+  const lang = String(idioma || "").toLowerCase();
+  if (lang.startsWith("es")) throw new Error(`Los puertos ${desde}-${hasta} están ocupados.`);
+  if (lang.startsWith("ru")) throw new Error(`Порты ${desde}-${hasta} заняты.`);
+  throw new Error(`Ports ${desde}-${hasta} are in use.`);
 }

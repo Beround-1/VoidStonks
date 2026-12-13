@@ -2,7 +2,9 @@ import { getRivenSlug } from "../utils/slugs.utils.js";
 
 export const RIVEN_API_BASE = "/riven-data";
 
-export const ARB_API_BASE = "https://arb.voidstonks.com/api";
+export const ARB_API_BASE = globalThis.location?.hostname === "warframe.anisolo.online"
+  ? "/arb-api"
+  : "https://arb.voidstonks.com/api";
 
 export async function fetchCurrentRivens() {
   const response = await fetch(`${RIVEN_API_BASE}/rivens`);

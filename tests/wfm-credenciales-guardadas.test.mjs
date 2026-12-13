@@ -246,7 +246,7 @@ test("integracion de credenciales con disco real", async () => {
     assert.equal(ok, true);
 
     const st = await stat(ruta);
-    assert.equal(st.mode & 0o777, 0o600);
+    if (process.platform !== "win32") assert.equal(st.mode & 0o777, 0o600);
 
     assert.deepEqual(await readdir(dir), ["credenciales.dat"]);
 

@@ -1,9 +1,14 @@
 # VoidStonks self-hosted web release
 
-This deployment builds the upstream `deploy/` tree with `pnpm run build` and serves `dist/` through a dedicated Nginx virtual host. The upstream GPL-3.0 license is in `LICENSE`. The public site links to the upstream repository and a tarball of the source for this release.
+This deployment builds the `deploy/` tree with `npm run build` (`scripts-actu/build-dist.mjs`) and serves `dist/` through a dedicated Nginx virtual host at `https://warframe.anisolo.online` under GPL-3.0 (`LICENSE`).
 
-Live prices, game state and analytics use upstream public services. The two read-only Riven data endpoints go through a same-origin Nginx route because that provider's browser CORS header names the original domain. The website retains the upstream language options and browser storage. Market account integration is provided by the upstream desktop application.
+## Architecture on `anisolo-server`
 
-`nginx.conf` is the dedicated virtual host for `warframe.anisolo.online`. A DNS-only CNAME points it at `anisolo.online`. The host's Nginx stream map sends the TLS name to `web_backend`. Certbot renews its `voidstonks-anisolo` certificate using `/var/lib/letsencrypt` with HTTP-01. The former sslip.io address redirects to the new hostname on the same server.
+- **Static & Isolation:** Nginx serves `/var/www/voidstonks/current` with gzip compression, long-lived cache headers for ML/OCR/WASM assets, and `COOP: same-origin` + `COEP: credentialless` for multi-threaded WASM OCR (`PaddleOCR` + `onnxruntime-web` and `Tesseract` hosted locally in `js/paddle/` and `js/tesseract/`).
+- **Caching API Proxies (`/api-cache/`, `/arb-api/`, `/riven-data/`):** Nginx caches upstream responses in `voidstonks_api` (`/var/cache/nginx/voidstonks`) with `proxy_cache_use_stale` so the site stays fast and resilient even during upstream outages.
+- **Cloud Inventory Sync (`/sync-api/`):** `self-host/sync-server.mjs` runs as `voidstonks-sync.service` on `127.0.0.1:47910` (storing 6-char sync snapshots in `/var/lib/voidstonks-sync` with 30-day TTL).
+- **Automated Content Updates:** `self-host/auto-update.sh` runs via `voidstonks-update.timer` to fetch new Warframe items/relics/arcanes (`scripts/actualizar_contenido.py`, `scripts/generar_ocr_names.py ru`), rebuild `dist/`, and atomically update `/var/www/voidstonks/current`.
 
-Releases are stored in `/var/www/voidstonks/releases/`. To publish a tested release, put `dist/` contents there along with `source/voidstonks-source.tar.gz`, then point `/var/www/voidstonks/current` at the release directory. A rollback switches the symlink back to the previous release. Test and reload Nginx after configuration changes.
+## Releases
+
+Releases are stored in `/var/www/voidstonks/releases/`. To publish manually, build `dist/` and copy its contents along with `source/voidstonks-source.tar.gz`, then update `/var/www/voidstonks/current`. Test and reload Nginx after configuration changes (`nginx -t && systemctl reload nginx`).

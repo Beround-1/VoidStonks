@@ -1,6 +1,10 @@
 // bridges page postMessage to the extension service worker
 // the manifest also matches localhost, so ev.source alone is not enough: check the origin
-const ALLOWED_ORIGINS = ["https://edelaf01.github.io"];
+const ALLOWED_ORIGINS = [
+  "https://warframe.anisolo.online",
+  "https://voidstonks.com",
+  "https://edelaf01.github.io",
+];
 function isAllowedOrigin(origin) {
   if (ALLOWED_ORIGINS.includes(origin)) return true;
   try {

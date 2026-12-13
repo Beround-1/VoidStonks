@@ -8,20 +8,12 @@ const REPO = new URL("../", import.meta.url);
 const PADDLE = readFileSync(new URL("deploy/js/repositories/paddle.repository.js", REPO), "utf8");
 
 describe("modelos de OCR servidos por nosotros", () => {
-    test("la librería se pide con una versión fija, nunca @latest", () => {
-        const urls = PADDLE.match(/https:\/\/esm\.sh\/[^"'`]+/g) || [];
-        assert.notEqual(urls.length, 0, "ya no se carga desde esm.sh: ¿cambió el mecanismo?");
-        for (const url of urls) {
-            assert.equal(/@\d+\.\d+\.\d+\//.test(url), true, `sin versión fija: ${url}`);
-        }
-    });
-
-    test("onnxruntime va fijado y solo con el backend wasm", () => {
-        const urls = PADDLE.match(/https:\/\/esm\.sh\/[^"'`]+/g) || [];
-        assert.notEqual(urls.length, 0);
-        for (const url of urls) {
-            assert.match(url, /[?&]deps=onnxruntime-web@\d+\.\d+\.\d+(&|$)/, `onnxruntime sin versión fija: ${url}`);
-            assert.match(url, /[?&]alias=onnxruntime-web:onnxruntime-web\/wasm(&|$)/, `onnxruntime con webgpu: ${url}`);
+    test("la librería y onnxruntime-web wasm se sirven en local desde deploy/js/paddle/", () => {
+        assert.equal(/https:\/\/esm\.sh\//.test(PADDLE), false, "sigue apuntando a esm.sh");
+        assert.match(PADDLE, /\.\.\/paddle\/paddle-ocr\.min\.js/);
+        for (const f of ["paddle-ocr.min.js", "ort-wasm-simd-threaded.mjs", "ort-wasm-simd-threaded.wasm"]) {
+            const { size } = statSync(new URL(`deploy/js/paddle/${f}`, REPO));
+            assert.equal(size > 10_000, true, `${f} es demasiado pequeño: ${size}`);
         }
     });
 

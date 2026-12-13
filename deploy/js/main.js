@@ -33,6 +33,7 @@ import {
   renderInventory,
   clearInventory,
 } from "./ui.components/inventory/ui_inventory.js";
+import { initCloudSyncUI } from "./ui.components/inventory/ui_cloud_sync.js";
 import { renderPrimeInventory } from "./ui.components/inventory/ui_prime_inventory.js";
 import { manualRelicUpdate, updateProfitLabel } from "./ui.components/inventory/ui_relics.js";
 import { renderSetTracker } from "./ui.components/inventory/ui_set_tracker.js";
@@ -104,6 +105,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   initDataFreshness();
   initHoy();
   initFarmLinks();
+  initCloudSyncUI();
 
   if (state.activeTab === "lfg") initLFGPresets();
 

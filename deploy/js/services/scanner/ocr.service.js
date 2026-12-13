@@ -8,7 +8,10 @@ import { votaIdioma, nuevoEstadoIdioma } from "../../utils/vision/idioma_juego.j
 import { recuperaComponente, recuperaPorSufijo } from "../../utils/inventory/component_recover.js";
 import { normalizeOCRWords, tokensSinInformacion, tieneEvidenciaPropia, confirmaPrime, palabrasDeSuTarjeta, palabrasDePieza, contradicePieza } from "../../utils/inventory/ocr_words.js";
 
-const OPCIONALES_ES = new Set(["PLANO", "DE", "DEL", "LA", "PRIME"]);
+const OPCIONALES_LOC = {
+    es: new Set(["PLANO", "DE", "DEL", "LA", "PRIME"]),
+    ru: new Set(["ЧЕРТЕЖ", "ПРАИМ", "И", "ИЗ", "В", "С", "ДЛЯ"]),
+};
 
 export const OCRService = {
     cachedDbItems: [],
@@ -23,12 +26,11 @@ export const OCRService = {
 
     idiomaMatcher() {
         const g = state.visionSettings?.gameLang;
-        if (g === "en") return "eng";
-        if (g === "es") return "spa";
-        if (this._idiomaJuego.detectado === "es") return "spa";
-        if (this._idiomaJuego.detectado === "en") return "eng";
-        if (state.visionSettings?.ocrLang === "spa") return "spa";
-        return "eng";
+        if (g === "en" || g === "es" || g === "ru") return g === "en" ? "eng" : (g === "es" ? "spa" : "rus");
+        const det = this._idiomaJuego.detectado;
+        if (det === "es" || det === "ru" || det === "en") return det === "en" ? "eng" : (det === "es" ? "spa" : "rus");
+        const o = state.visionSettings?.ocrLang;
+        return (o === "spa" || o === "rus") ? o : "eng";
     },
 
     anotaIdioma(texto) {
@@ -36,7 +38,13 @@ export const OCRService = {
         if (g === "auto" && texto) {
             votaIdioma(this._idiomaJuego, texto);
             if (this._idiomaJuego.detectado && state.visionSettings) {
-                state.visionSettings.ocrLang = this._idiomaJuego.detectado === "es" ? "spa" : "eng";
+                const nextOcr = this._idiomaJuego.detectado === "es"
+                    ? "spa"
+                    : (this._idiomaJuego.detectado === "ru" ? "rus" : "eng");
+                if (state.visionSettings.ocrLang !== nextOcr) {
+                    state.visionSettings.ocrLang = nextOcr;
+                    OCRRepository.setLang?.(nextOcr);
+                }
             }
         }
         return texto;
@@ -74,7 +82,8 @@ export const OCRService = {
             this._vocabCache = null; this._pareceConocida = null;
             this._matcherLang = lang;
         }
-        if (lang === "spa") return this.initMatcherEs();
+        if (lang === "spa") return this.initMatcherLocalized("es");
+        if (lang === "rus") return this.initMatcherLocalized("ru");
         if (!state.itemsDatabase || Object.keys(state.itemsDatabase).length === 0) return;
         if (this.cachedDbItems.length > 0) return;
 
@@ -103,16 +112,23 @@ export const OCRService = {
     },
 
     initMatcherEs() {
+        return this.initMatcherLocalized("es");
+    },
+
+    initMatcherLocalized(langKey = "es") {
         if (this.cachedDbItems.length > 0) return;
-        const mapa = this._nombresOCR.es;
+        const mapa = this._nombresOCR[langKey];
         if (!mapa) {
-            this.cargaNombresOCR("es").catch(() => {});
+            this.cargaNombresOCR(langKey).catch(() => {});
             return;
         }
+        const opcionales = OPCIONALES_LOC[langKey] || OPCIONALES_LOC.es;
+        const primeWord = langKey === "ru" ? "ПРАИМ" : "PRIME";
         const anclas = new Set();
         for (const [nombre, [en, ancla]] of Object.entries(mapa)) {
-            const palabras = sinAcentos(nombre).toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean);
-            const anclaIdx = Math.max(0, palabras.indexOf(ancla));
+            const palabras = sinAcentos(nombre).toUpperCase().split(/[^A-ZА-Я0-9]+/).filter(Boolean);
+            const normAncla = sinAcentos(ancla).toUpperCase();
+            const anclaIdx = Math.max(0, palabras.indexOf(normAncla));
             anclas.add(palabras[anclaIdx]);
             this.cachedDbItems.push({
                 originalName: en,
@@ -120,30 +136,35 @@ export const OCRService = {
                 firstWord: palabras[anclaIdx],
                 ancla: palabras[anclaIdx],
                 anclaIdx,
-                isPrime: palabras.includes("PRIME"),
+                isPrime: palabras.includes(primeWord) || palabras.includes("PRIME"),
                 ducats: state.itemsDatabase?.[en]?.[0]?.ducats || state.ducatsDatabase?.[en]?.ducats || 0
             });
         }
         const todas = this.cachedDbItems.flatMap((item) => item.searchWords);
         this.knownParts = new Set(todas.filter((w) => w.length > 2));
         this.tokensGenericos = tokensSinInformacion(this.cachedDbItems);
-        this.palabrasPieza = new Set(todas.filter((w) => w.length >= 4 && !OPCIONALES_ES.has(w) && !anclas.has(w)));
+        this.palabrasPieza = new Set(todas.filter((w) => w.length >= 4 && !opcionales.has(w) && !anclas.has(w)));
         this._vocabCache = new Set(todas);
         this._pareceConocida = null;
     },
 
     matchEs(combinedText) {
+        return this.matchLocalized(combinedText, "es");
+    },
+
+    matchLocalized(combinedText, langKey = "es") {
         if (!this.cachedDbItems.length) return null;
+        const opcionales = OPCIONALES_LOC[langKey] || OPCIONALES_LOC.es;
         const sim = (a, b) => this.similarityOCR(a, b);
         const crudas = (Array.isArray(combinedText) ? combinedText : combinedText.split(/\s+/))
-            .flatMap((w) => sinAcentos(w).split(/[^A-Za-z0-9]+/).filter(Boolean)).map((w) => w.toUpperCase());
+            .flatMap((w) => sinAcentos(w).split(/[^A-Za-zА-Яа-яЁё0-9]+/).filter(Boolean)).map((w) => w.toUpperCase());
         this._pareceConocida ||= pareceDelVocab(this._vocabCache, sim);
         const palabras = crudas.flatMap((w) => (w.length >= 8 && !this._vocabCache.has(w)
             && splitFusedWord(w, this._vocabCache, { pareceConocida: this._pareceConocida })) || [w]);
         if (!palabras.length) return null;
 
         const COMP_THR = 0.6, OPC_THR = 0.8, SOLA_THR = 0.85, PRIME_THR = 0.6;
-        const limpia = (w) => (w ?? "").replaceAll(/[^A-Z0-9]/g, "");
+        const limpia = (w) => (w ?? "").replaceAll(/[^A-ZА-Я0-9]/g, "");
         const esAncla = (ocr, ancla) => {
             if (ocr === ancla) return true;
             if (this.knownParts.has(ocr)) return false;
@@ -153,7 +174,7 @@ export const OCRService = {
         const busca = (desde, paso, objetivos, usados) => {
             let pos = desde;
             for (const obj of objetivos) {
-                const opcional = OPCIONALES_ES.has(obj);
+                const opcional = opcionales.has(obj);
                 let hallado = false;
                 for (let d = 1; d <= (opcional ? 1 : 4) && !hallado; d++) {
                     const k = pos + paso * d;
@@ -260,7 +281,8 @@ export const OCRService = {
     RELIC_TIERS: ["LITH", "MESO", "NEO", "AXI", "REQUIEM", "VANGUARD"],
     RELIC_NOISE_TOKENS: new Set([
         "RELIC", "RADIANT", "INTACT", "EXCEPTIONAL", "FLAWLESS",
-        "RELIQUIA", "DE", "RADIANTE", "INTACTA", "EXCEPCIONAL", "IMPECABLE"
+        "RELIQUIA", "DE", "RADIANTE", "INTACTA", "EXCEPCIONAL", "IMPECABLE",
+        "РЕЛИКВИЯ", "РЕЛИКВИИ", "СИЯЮЩАЯ", "НЕТРОНУТАЯ", "ИСКЛЮЧИТЕЛЬНАЯ", "БЕЗУПРЕЧНАЯ"
     ]),
 
     _romanizeRequiem(code) {
@@ -270,7 +292,7 @@ export const OCRService = {
     },
 
     parseRelicSelection(ocrText, palabras = []) {
-        if (!/R[E3][L1I][I1L]C|REWARD|RECOMPENS/i.test(ocrText)) return null;
+        if (!/R[E3][L1I][I1L]C|REWARD|RECOMPENS|РЕЛИКВИ|НАГРАД/i.test(ocrText)) return null;
         const propia = filaPropiaDelEscuadron(palabras);
         const canonical = propia === "" ? "" : this.getRelicMatch(propia || ocrText);
         return canonical ? canonical.toUpperCase().replace(/\s+RELIC$/, "") : canonical;
@@ -579,11 +601,11 @@ export const OCRService = {
         if (!wordsArray || wordsArray.length === 0) return sinLeer;
         const text = sinAcentos(wordsArray.map(w => w.text).join(" ")).toUpperCase();
 
-        if (/CRAFT|FORJA|FABRICADO|FORJADO|CONSTRUIDO/.test(text)) {
+        if (/CRAFT|FORJA|FABRICADO|FORJADO|CONSTRUIDO|СОЗДАНО|ГОТОВО/.test(text)) {
             return { owned: null, crafted: 1, ownedRead: false };
         }
 
-        const strongMatch = text.match(/(\d+)\s*(?:OWNED|0WNED|QWNED|UWNED|OWNE|OWED|OWN|0WN|PROPIO|PROP)/);
+        const strongMatch = text.match(/(\d+)\s*(?:OWNED|0WNED|QWNED|UWNED|OWNE|OWED|OWN|0WN|PROPIO|PROP|ИМЕЕТСЯ|В НАЛИЧИИ|СОБРАНО)/);
         if (strongMatch && strongMatch[1]) {
             return { owned: parseInt(strongMatch[1], 10), crafted: 0, ownedRead: true };
         }
@@ -606,7 +628,7 @@ export const OCRService = {
             }
         }
 
-        if (/OWNED|0WNED|OWNE|OWED|OWN|PROPIO|PROP/i.test(text)) {
+        if (/OWNED|0WNED|OWNE|OWED|OWN|PROPIO|PROP|ИМЕЕТСЯ|В НАЛИЧИИ|СОБРАНО/i.test(text)) {
             return { owned: 1, crafted: 0, ownedRead: false };
         }
 
@@ -619,22 +641,9 @@ export const OCRService = {
     },
 
     _repairBadgeWords(words) {
-        words.forEach(w => {
-            w.text = w.text.toUpperCase()
-                .replaceAll(/[Il|]/g, "1")
-                .replaceAll(/[t]/g, "1")
-                .replaceAll(/[T]/g, "7")
-                .replaceAll(/[Yy]/g, "7")
-                .replaceAll(/[A]/g, "4")
-                .replaceAll(/[S]/g, "5")
-                .replaceAll(/[B]/g, "8")
-                .replaceAll(/[G]/g, "6")
-                .replaceAll(/[Z]/g, "2")
-                .replaceAll(/[O]/g, "0")
-                .replaceAll(/[q]/g, "9");
-        });
-        const badgeNums = words.filter((w) => /\d/.test(w.text));
-        badgeNums.sort((a, b) => a.bbox.x0 - b.bbox.x0);
+        const map = { I: "1", l: "1", "|": "1", t: "1", T: "7", Y: "7", y: "7", A: "4", S: "5", B: "8", G: "6", Z: "2", O: "0", q: "9" };
+        words.forEach(w => { w.text = w.text.toUpperCase().replaceAll(/[Il|tTYyASBGZOq]/g, c => map[c] || c); });
+        const badgeNums = words.filter((w) => /\d/.test(w.text)).sort((a, b) => a.bbox.x0 - b.bbox.x0);
         return { badgeNums, rawTexts: words.map(w => w.text).join(" ") };
     },
 
@@ -660,7 +669,8 @@ export const OCRService = {
 
     getValidItemMatch(combinedText) {
         if (!this.cachedDbItems.length || this._matcherLang !== this.idiomaMatcher()) this.initMatcherData();
-        if (this._matcherLang === "spa") return this.matchEs(combinedText);
+        if (this._matcherLang === "spa") return this.matchLocalized(combinedText, "es");
+        if (this._matcherLang === "rus") return this.matchLocalized(combinedText, "ru");
 
         // split OCR words on separators: Tesseract glues "CARRIER.PRIME"
         const rawWords = Array.isArray(combinedText) ? combinedText : combinedText.split(/\s+/);

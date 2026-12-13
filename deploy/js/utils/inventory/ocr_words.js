@@ -17,7 +17,7 @@ export function normalizeOCRWords(ocrData, ctx) {
     const palabras = splitFusedWords(ocrData.words, ctx._vocabCache, { pareceConocida: ctx._pareceConocida });
 
     palabras.forEach(w => {
-        let text = sinAcentos(w.text).toUpperCase().replaceAll(/[^A-Z0-9]/g, "");
+        let text = sinAcentos(w.text).toUpperCase().replaceAll(/[^A-ZА-Я0-9]/g, "");
         if (text.length < 1) return;
 
         if (metaTokens.includes(text) || (/^\d+$/.test(text) && !/\d[:/.]\d/.test(w.text))) {
@@ -83,9 +83,10 @@ export function normalizeOCRWords(ocrData, ctx) {
 }
 
 export function confirmaPrime(words, ctx, umbral) {
-    const limpio = (w) => sinAcentos(w || "").toUpperCase().replaceAll(/[^A-Z0-9]/g, "");
-    return words.some((w, i) => ctx.similarityOCR(limpio(w), "PRIME") >= umbral
-        || ctx.similarityOCR(limpio(w) + limpio(words[i + 1]), "PRIME") >= umbral);
+    const limpio = (w) => sinAcentos(w || "").toUpperCase().replaceAll(/[^A-ZА-Я0-9]/g, "");
+    const esPalabraPrime = (s) => ctx.similarityOCR(s, "PRIME") >= umbral || ctx.similarityOCR(s, "ПРАИМ") >= umbral;
+    return words.some((w, i) => esPalabraPrime(limpio(w))
+        || esPalabraPrime(limpio(w) + limpio(words[i + 1])));
 }
 
 export function tokensSinInformacion(items, frac = 0.20, minMuestra = 20) {
@@ -110,7 +111,7 @@ export function contradicePieza(words, usados, propias, piezas, similar, umbralP
     const lee = (t, p) => similar(t, p) >= umbral || (t.length < p.length && p.startsWith(t));
     return words.some((w, k) => {
         if (usados.has(k)) return false;
-        const t = sinAcentos(w).toUpperCase().replaceAll(/[^A-Z0-9]/g, "");
+        const t = sinAcentos(w).toUpperCase().replaceAll(/[^A-ZА-Я0-9]/g, "");
         if (t.length < 4 || /^\d+$/.test(t) || propias.some((p) => similar(t, p) >= umbralPropia || lee(t, p))) return false;
         for (const p of piezas) {
             if (!propias.includes(p) && lee(t, p)) return true;

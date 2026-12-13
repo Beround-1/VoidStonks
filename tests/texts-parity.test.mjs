@@ -144,12 +144,24 @@ test("los pasos del tutorial para escritorio y móvil tienen la misma cantidad y
   }
 });
 
-test("los marcadores de posición coinciden exactamente entre español e inglés", () => {
+test("los marcadores de posición coinciden exactamente entre español, inglés y ruso", () => {
   const mismatches = [];
   for (const block of TARGET_KEYS) {
     mismatches.push(...collectPlaceholderMismatches(TEXTS.es[block], TEXTS.en[block], block));
+    if (block in TEXTS.ru) {
+      mismatches.push(...collectPlaceholderMismatches(TEXTS.en[block], TEXTS.ru[block], `ru.${block}`));
+    }
   }
   assert.deepEqual(mismatches, []);
+});
+
+test("русская локализация не содержит потерянных ключей и сломанных плейсхолдеров", () => {
+  const diffs = collectTreeDiffs(TEXTS.en, TEXTS.ru, "ru");
+  const empties = collectEmptyStrings(TEXTS.ru, "ru");
+  const ph = collectPlaceholderMismatches(TEXTS.en, TEXTS.ru, "ru");
+  assert.deepEqual(diffs, []);
+  assert.deepEqual(empties, []);
+  assert.deepEqual(ph, []);
 });
 
 test("todos los assets relativos con url en deploy/styles.css existen físicamente", () => {

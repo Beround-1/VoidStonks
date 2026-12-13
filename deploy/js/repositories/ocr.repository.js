@@ -1,5 +1,9 @@
 // tesseract.js worker pool and raw recognition
+import { state } from "../state.js";
+
 const TESSERACT_VERSION = "7.0.0";
+const LATIN_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789, ";
+const CYRILLIC_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzАБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюя0123456789,.:- ";
 
 // a 0 px canvas makes Tesseract throw inside the worker, outside our catch
 function imagenVacia(image) {
@@ -21,11 +25,32 @@ async function comoPng(image) {
 
 export const OCRRepository = {
     DEFAULT_PSM: "6",
-    DEFAULT_CHARS: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789, ",
-    RIVEN_CHARS: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789:()+- '/%,.",
+    DEFAULT_CHARS: LATIN_CHARS,
+    CYRILLIC_CHARS,
+    RIVEN_CHARS: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzАБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюя0123456789:()+- '/%,.",
 
     workers: [],
     initPromise: null,
+    _lang: null,
+
+    _targetLang() {
+        const g = state.visionSettings?.gameLang;
+        const o = state.visionSettings?.ocrLang;
+        return (g === "ru" || o === "rus") ? "rus+eng" : "eng";
+    },
+
+    _charsFor(lang) {
+        return lang.includes("rus") ? this.CYRILLIC_CHARS : this.DEFAULT_CHARS;
+    },
+
+    async setLang(ocrLang) {
+        const next = (ocrLang === "rus" || ocrLang === "ru") ? "rus+eng" : "eng";
+        if (this._lang === next) return;
+        this._lang = next;
+        if (!this.initPromise) return;
+        this.terminateAll();
+        await this.warmUp();
+    },
 
     loadTesseractScript() {
         if (globalThis.Tesseract) return Promise.resolve();
@@ -61,9 +86,11 @@ export const OCRRepository = {
                 const RUTAS = { workerPath: `${BASE}/worker.min.js`, corePath: `${BASE}/` };
 
                 const createStandardWorker = async () => {
-                    const w = await tess.createWorker("eng", 1, { ...LOCAL_LANG, ...RUTAS });
+                    const lang = this._lang || this._targetLang();
+                    this._lang = lang;
+                    const w = await tess.createWorker(lang, 1, { ...LOCAL_LANG, ...RUTAS });
                     await w.setParameters({
-                        tessedit_char_whitelist: this.DEFAULT_CHARS,
+                        tessedit_char_whitelist: this._charsFor(lang),
                         tessedit_pageseg_mode: this.DEFAULT_PSM,
                         user_defined_dictionary_priority: "1",
                     });
@@ -173,7 +200,7 @@ export const OCRRepository = {
                 console.error("[OCR Repo] Recognize chars Err:", e);
                 return { data: { text: "", confidence: 0 } };
             } finally {
-                await worker.setParameters({ tessedit_char_whitelist: this.DEFAULT_CHARS })
+                await worker.setParameters({ tessedit_char_whitelist: this._charsFor(this._lang || "eng") })
                     .catch((e) => console.error("[OCR Repo] no se pudo restaurar la lista de caracteres:", e));
             }
         });

@@ -166,6 +166,7 @@ export class MobileDebugScanner extends MobileScanner {
                                 <option value="auto" ${gameLang === 'auto' ? 'selected' : ''}>${es ? 'Automático' : 'Auto'}</option>
                                 <option value="en" ${gameLang === 'en' ? 'selected' : ''}>${es ? 'Inglés' : 'English'}</option>
                                 <option value="es" ${gameLang === 'es' ? 'selected' : ''}>${es ? 'Español' : 'Spanish'}</option>
+                                <option value="ru" ${gameLang === 'ru' ? 'selected' : ''}>${es ? 'Ruso' : 'Русский'}</option>
                             </select>
                         </div>
                     </div>

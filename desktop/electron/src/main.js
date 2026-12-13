@@ -61,8 +61,11 @@ app.whenReady().then(async () => {
   const servidor = await arrancaServidor({ raizApp: raizApp(), raizOverlay: path.join(RAIZ_PAQUETE, "overlay"), idioma: app.getLocale() });
   const { origen } = servidor;
   const idiomaDe = (idioma) => {
-    if (idioma === "es" || idioma === "en") return idioma;
-    return String(app.getLocale() || "").toLowerCase().startsWith("es") ? "es" : "en";
+    if (idioma === "es" || idioma === "en" || idioma === "ru") return idioma;
+    const loc = String(app.getLocale() || "").toLowerCase();
+    if (loc.startsWith("es")) return "es";
+    if (loc.startsWith("ru")) return "ru";
+    return "en";
   };
   const permisos = creaPermisos(path.join(app.getPath("userData"), "permisos.json"));
   const credenciales = creaCredenciales({ ruta: path.join(app.getPath("userData"), "wfm-credenciales.bin"), cifrado: cifradoDeElectron(safeStorage) });
@@ -121,20 +124,37 @@ app.whenReady().then(async () => {
       const solicitados = PERMISOS_CONOCIDOS.filter((id) => nuevos[id] === true && !permisos.concedido(id));
       if (solicitados.length > 0) {
         if (!principal || principal.isDestroyed()) return false;
-        const es = idiomaDe(idioma) === "es";
+        const lang = idiomaDe(idioma);
         const etiquetas = {
-          eelog: ["Leer el registro del juego (EE.log)", "Read the game log (EE.log)"],
-          clip: ["Copiar con el juego delante", "Copy while the game has focus"],
-          overlay: ["Etiquetas encima del juego", "Labels over the game"],
+          eelog: {
+            es: "Leer el registro del juego (EE.log)",
+            en: "Read the game log (EE.log)",
+            ru: "Читать журнал игры (EE.log)",
+          },
+          clip: {
+            es: "Copiar con el juego delante",
+            en: "Copy while the game has focus",
+            ru: "Копировать в буфер при активном окне игры",
+          },
+          overlay: {
+            es: "Etiquetas encima del juego",
+            en: "Labels over the game",
+            ru: "Оверлей поверх игры",
+          },
         };
-        const lista = solicitados.map((id) => `• ${etiquetas[id]?.[es ? 0 : 1] || id}`).join("\n");
+        const msgs = {
+          es: { btns: ["Permitir", "Cancelar"], msg: "¿Conceder los siguientes permisos?" },
+          en: { btns: ["Allow", "Cancel"], msg: "Grant the following permissions?" },
+          ru: { btns: ["Разрешить", "Отмена"], msg: "Предоставить следующие разрешения?" },
+        }[lang];
+        const lista = solicitados.map((id) => `• ${etiquetas[id]?.[lang] || id}`).join("\n");
         const res = await dialog.showMessageBox(principal, {
           type: "question",
-          buttons: es ? ["Permitir", "Cancelar"] : ["Allow", "Cancel"],
+          buttons: msgs.btns,
           defaultId: 1,
           cancelId: 1,
           title: "VoidStonks",
-          message: es ? "¿Conceder los siguientes permisos?" : "Grant the following permissions?",
+          message: msgs.msg,
           detail: lista,
         });
         if (res.response !== 0) return false;

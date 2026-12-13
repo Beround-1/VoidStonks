@@ -241,6 +241,11 @@ export function updateInventoryBatch(relicList) {
 const updateVisionSetting = (key, value) => {
   if (state.visionSettings) {
     state.visionSettings[key] = value;
+    if (key === "gameLang") {
+      const nextOcr = value === "es" ? "spa" : (value === "ru" ? "rus" : "eng");
+      state.visionSettings.ocrLang = nextOcr;
+      globalThis.setScannerOcrLang?.(nextOcr);
+    }
     saveAppState();
   }
 };

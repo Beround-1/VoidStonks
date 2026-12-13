@@ -24,9 +24,18 @@ test("votaIdioma no decide sin margen y no cambia una vez fijado", () => {
     const e = nuevoEstadoIdioma();
     for (const t of ["TRADE", "INTERCAMBIO", "REWARDS", "PLANO"]) votaIdioma(e, t);
     assert.equal(e.detectado, null);
-    const f = { en: 3, es: 0, detectado: "en" };
+    const f = { en: 3, es: 0, ru: 0, detectado: "en" };
     votaIdioma(f, "RECOMPENSAS");
-    assert.deepEqual(f, { en: 3, es: 0, detectado: "en" });
+    assert.deepEqual(f, { en: 3, es: 0, ru: 0, detectado: "en" });
+});
+
+test("votaIdioma fija ru tras tres votos en ruso", () => {
+    const e = nuevoEstadoIdioma();
+    votaIdioma(e, "РЕЛИКВИЯ");
+    votaIdioma(e, "Награды");
+    assert.equal(e.detectado, null);
+    votaIdioma(e, "ИНВЕНТАРЬ");
+    assert.equal(e.detectado, "ru");
 });
 
 beforeEach(() => {

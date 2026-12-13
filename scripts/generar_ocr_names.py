@@ -10,8 +10,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from actualizar_contenido import JSON_DIR, descarga
 
-INDICE_URL = "https://origin.warframe.com/PublicExport/index_{lang}.txt.lzma"
-MANIFIESTO_URL = "http://content.warframe.com/PublicExport/Manifest/{name}"
+INDICE_URL = "https://content.warframe.com/PublicExport/index_{lang}.txt.lzma"
+INDICE_URL_ALT = "https://origin.warframe.com/PublicExport/index_{lang}.txt.lzma"
+MANIFIESTO_URL = "https://content.warframe.com/PublicExport/Manifest/{name}"
 MANIFIESTOS = (
     "ExportResources",
     "ExportRelicArcane",
@@ -51,6 +52,7 @@ CON_BLUEPRINT = {"Chassis", "Neuroptics", "Systems", "Harness", "Wings"}
 CATS_BP = {"Warframes", "Archwing"}
 NO_ANCLA = {
     "es": {"PLANO", "DE", "DEL", "LA", "PRIME"},
+    "ru": {"ЧЕРТЕЖ", "ПРАЙМ", "И", "ИЗ", "В", "С", "ДЛЯ"},
 }
 
 
@@ -65,8 +67,18 @@ def limpia_nombre(texto):
     return " ".join(re.sub(r"<[^>]+>", "", texto or "").split())
 
 
+def _decompress_lzma(raw):
+    try:
+        return lzma.decompress(raw)
+    except lzma.LZMAError:
+        return lzma.LZMADecompressor(lzma.FORMAT_ALONE).decompress(raw[:5] + b"\xff" * 8 + raw[13:])
+
+
 def carga_indice(lang):
-    crudo = lzma.decompress(descarga(INDICE_URL.format(lang=lang))).decode("utf-8")
+    try:
+        crudo = _decompress_lzma(descarga(INDICE_URL.format(lang=lang))).decode("utf-8")
+    except Exception:
+        crudo = _decompress_lzma(descarga(INDICE_URL_ALT.format(lang=lang))).decode("utf-8")
     return {linea.split("_", 1)[0]: linea for linea in crudo.splitlines() if "_" in linea}
 
 
@@ -162,8 +174,11 @@ def genera_diccionario(lang, en_u, ra_en, no_recurso, recetas, loc_u, piezas, se
 
 
 def palabras_ocr(nombre):
-    plano = unicodedata.normalize("NFD", nombre).encode("ascii", "ignore").decode("ascii")
-    return [w for w in re.split(r"[^A-Z0-9]+", plano.upper()) if w]
+    plano = "".join(
+        ch for ch in unicodedata.normalize("NFD", nombre.replace("Ё", "Е").replace("ё", "е"))
+        if unicodedata.category(ch) != "Mn"
+    )
+    return [w for w in re.split(r"[^A-ZА-Я0-9]+", plano.upper()) if w]
 
 
 def con_anclas(lang, datos):

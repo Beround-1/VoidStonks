@@ -2,6 +2,7 @@ const PROD_WORKER_URL = "https://api.voidstonks.com/";
 
 function resolveWorkerUrl() {
   const loc = globalThis.location;
+  if (loc?.hostname === "warframe.anisolo.online") return "/api-cache/";
   if (!loc || typeof globalThis.localStorage === "undefined") return PROD_WORKER_URL;
   if (!["localhost", "127.0.0.1", "[::1]"].includes(loc.hostname)) return PROD_WORKER_URL;
   try {

@@ -2,12 +2,14 @@
   "manifest_version": 3,
   "name": "VoidStonks AutoCopy",
   "version": "1.0.0",
-  "description": "Copia los resultados del scanner de VoidStonks al portapapeles aunque el juego tenga el foco.",
+  "description": "Copies VoidStonks scanner results to the clipboard even while Warframe has focus.",
   "permissions": ["offscreen", "clipboardWrite"],
   "background": { "service_worker": "background.js" },
   "content_scripts": [
     {
       "matches": [
+        "https://warframe.anisolo.online/*",
+        "https://voidstonks.com/*",
         "https://edelaf01.github.io/*",
         "http://localhost/*",
         "https://localhost/*",

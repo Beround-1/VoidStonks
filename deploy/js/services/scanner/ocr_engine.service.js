@@ -1,3 +1,4 @@
+import { state } from "../../state.js";
 import { PaddleRepository } from "../../repositories/paddle.repository.js";
 
 const CLAVE = "vs_ocr_engine";
@@ -24,7 +25,10 @@ export function aplicaMotor(motor) {
 
 export function motorActivo() { return activo || motorElegido(); }
 
-export function rejillaConClasico() { return motorActivo() !== MOTOR_PRECISO || !!PaddleRepository.ultimoFallo; }
+export function rejillaConClasico() {
+    if (state.visionSettings?.gameLang === "ru" || state.visionSettings?.ocrLang === "rus") return true;
+    return motorActivo() !== MOTOR_PRECISO || !!PaddleRepository.ultimoFallo;
+}
 
 export function restauraMotor() {
     if (!motorDecidido()) return (activo = MOTOR_CLASICO);

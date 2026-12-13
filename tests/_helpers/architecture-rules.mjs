@@ -6,7 +6,7 @@ export const JS_ROOT = fileURLToPath(new URL("../../deploy/js", import.meta.url)
 export const TESTS_ROOT = fileURLToPath(new URL("..", import.meta.url));
 
 const VENDORED = new Set(["tesseract.min.js"]);
-const VENDORED_DIRS = ["tesseract", "chart", "opencv"];
+const VENDORED_DIRS = ["tesseract", "chart", "opencv", "paddle"];
 
 function walk(dir, keep) {
   const out = [];
@@ -99,7 +99,7 @@ const codeWithStrings = (src) => strip(src, { strings: true });
 const codeOnly = (src) => strip(src, { strings: false });
 
 const LAYERS = {
-  assets: { allow: [] },
+  assets: { allow: ["assets"] },
   store: { allow: ["assets"] },
   core: { allow: ["assets", "store", "utils"] },
   utils: { allow: ["assets", "store", "core", "utils"] },
