@@ -16,6 +16,7 @@ const texts = {
     methodology: "How these numbers are calculated",
     demandHelp: "Latest full day compared with the preceding six days. The baseline needs at least 30 sales.",
     rateHelp: "Estimated gross platinum per hour of opening relics you already have, using current fissures and your relic refinement and squad settings. Assumes everyone opens the same relic. Excludes time spent getting relics, traces and finding buyers.",
+    rateFallback: "≈ uses a five-minute run where no current fissure is available.",
     premiumHelp: "Median set price minus the sum of the component median prices for the selected period.",
     loading: "Loading market history…", error: "Market history is unavailable.",
     waiting: "Waiting for relic drop data…", empty: "No matching items.", retry: "Retry",
@@ -31,6 +32,7 @@ const texts = {
     methodology: "Cómo se calculan los indicadores",
     demandHelp: "Último día completo frente a los seis anteriores. Se requieren al menos 30 ventas en esos seis días.",
     rateHelp: "Platino bruto estimado por hora abriendo reliquias que ya tienes, con las fisuras activas y tu ajuste de refinamiento y escuadrón. Todos abren la misma reliquia. Excluye el tiempo de conseguir reliquias, vestigios y compradores.",
+    rateFallback: "≈ usa una partida de cinco minutos cuando no hay una fisura activa disponible.",
     premiumHelp: "Mediana del precio del set menos la suma de las medianas de sus piezas en el período seleccionado.",
     loading: "Cargando el historial del mercado…", error: "No se pudo cargar el historial del mercado.",
     waiting: "Esperando las tablas de reliquias…", empty: "No hay objetos que coincidan.", retry: "Reintentar",
@@ -46,6 +48,7 @@ const texts = {
     methodology: "Как считаются показатели",
     demandHelp: "Продажи за последние полные сутки относительно среднего за предыдущие шесть дней. Для сравнения нужно не меньше 30 продаж за эти шесть дней.",
     rateHelp: "Оценка выручки за час открытия уже имеющихся реликвий в активных разрывах. Учитываются ваши настройки улучшения и размера отряда. Все участники открывают одинаковую реликвию. Время добычи реликвий, следов Бездны и поиска покупателей не включено.",
+    rateFallback: "≈ означает расчёт для пятиминутного забега, если нет данных об активном разрыве.",
     premiumHelp: "Медианная цена набора минус сумма медианных цен всех его деталей за выбранный период.",
     loading: "Загрузка истории рынка…", error: "Не удалось загрузить историю рынка.",
     waiting: "Загрузка данных о реликвиях…", empty: "Подходящих предметов нет.", retry: "Повторить",
@@ -135,7 +138,8 @@ function renderRows(element, history, fissures) {
         rel="noopener noreferrer" aria-label="${t.source} · ${escapeHTML(name)}">${t.drops} ↗</a>`}</div></td>
       ${metrics ? `<td class="farm-market-pro-cell"><dl class="farm-market-signals">
         <div><dt>${t.demand}</dt><dd>${metrics.demand == null ? "—" : `×${number.format(metrics.demand)}`}</dd></div>
-        <div><dt>${t.rate}</dt><dd>${metrics.rate == null ? "—" : number.format(metrics.rate)}</dd></div>
+        <div><dt>${t.rate}</dt><dd${metrics.rateUsesReference ? ` title="${t.rateFallback}"` : ""}>
+          ${metrics.rate == null ? "—" : `${metrics.rateUsesReference ? "≈" : ""}${number.format(metrics.rate)}`}</dd></div>
         <div><dt>${t.premium}</dt><dd>${metrics.premium == null ? "—" : signed.format(metrics.premium)}</dd></div>
       </dl></td>` : ""}
     </tr>`;
@@ -170,7 +174,7 @@ export async function renderFarmMarket() {
     <details class="farm-market-method${pro ? "" : " hidden"}" data-market-method>
       <summary>${t.methodology}</summary><dl>
         <div><dt>${t.demand}</dt><dd>${t.demandHelp}</dd></div>
-        <div><dt>${t.rate}</dt><dd>${t.rateHelp}</dd></div>
+        <div><dt>${t.rate}</dt><dd>${t.rateHelp} ${t.rateFallback}</dd></div>
         <div><dt>${t.premium}</dt><dd>${t.premiumHelp}</dd></div>
       </dl>
     </details>

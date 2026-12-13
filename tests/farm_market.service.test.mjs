@@ -74,8 +74,13 @@ test("Pro analytics compare the latest day, price all required set parts and use
   assert.equal(result.demand, 4);
   assert.equal(result.premium, 15);
   assert.ok(Math.abs(result.rate - 65) < 1e-8);
+  assert.equal(result.rateUsesReference, false);
   assert.equal(farmMarketMetrics(prices.slice(0, 1), fissures)(item, set).premium, null);
   const expired = [{ tier: "Lith", type: "Capture", expiry: "2020-01-01" }];
   const thin = { ...item, demand: { latest: 100, previousSix: 1 } };
-  assert.deepEqual(farmMarketMetrics(prices, expired)(thin, set), { demand: null, rate: null, premium: 15 });
+  const fallback = farmMarketMetrics(prices, expired)(thin, set);
+  assert.equal(fallback.demand, null);
+  assert.equal(fallback.premium, 15);
+  assert.ok(Math.abs(fallback.rate - 26) < 1e-8);
+  assert.equal(fallback.rateUsesReference, true);
 });

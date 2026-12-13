@@ -28,19 +28,24 @@ export function farmMarketMetrics(primeRows, fissures) {
   }
 
   const partMinutes = new Map();
+  const referenceMinutes = missionMinutes("Survival");
   function minutesForPart(part) {
     if (partMinutes.has(part)) return partMinutes.get(part);
-    let best = Infinity;
+    let live = Infinity;
+    let reference = Infinity;
     for (const drop of state.itemsDatabase?.[part] || []) {
       const relic = drop.relic.replace(/ Relic$/i, "");
       const status = state.relicStatusDB?.[relic] ?? state.relicStatusDB?.[`${relic} Relic`];
       if (status !== "active" && status !== "aya") continue;
       const mission = minutesByTier.get(relic.split(" ")[0]);
       const runs = runsForDrop(drop, refinement, squadSize);
-      if (mission && runs) best = Math.min(best, mission * runs);
+      if (!runs) continue;
+      if (mission) live = Math.min(live, mission * runs);
+      reference = Math.min(reference, referenceMinutes * runs);
     }
-    partMinutes.set(part, best);
-    return best;
+    const result = Number.isFinite(live) ? { minutes: live, reference: false } : { minutes: reference, reference: true };
+    partMinutes.set(part, result);
+    return result;
   }
 
   return (row, set) => {
@@ -48,10 +53,11 @@ export function farmMarketMetrics(primeRows, fissures) {
     const demand = series?.previousSix >= 30 ? (series.latest * 6) / series.previousSix : null;
     const parts = set ? state.setsDatabase?.[set] ?? [] : row.prime && !/ Set$/i.test(row.name) ? [row.name] : [];
     const counts = parts.map(part => set ? Math.max(1, getRequiredCount(set, part) || 1) : 1);
-    const minutes = parts.reduce((sum, part, index) => sum + counts[index] * minutesForPart(part), 0);
+    const timings = parts.map(minutesForPart);
+    const minutes = timings.reduce((sum, timing, index) => sum + counts[index] * timing.minutes, 0);
     const rate = row.price > 0 && minutes > 0 && Number.isFinite(minutes) ? (row.price * 60) / minutes : null;
     const premium = set && row.price > 0 && parts.length && parts.every(part => prices.has(part))
       ? row.price - parts.reduce((sum, part, index) => sum + counts[index] * prices.get(part), 0) : null;
-    return { demand, rate, premium };
+    return { demand, rate, premium, rateUsesReference: rate !== null && timings.some(timing => timing.reference) };
   };
 }
