@@ -1,369 +1,147 @@
+const FRAME_MS = 1000 / 12;
+const FULL_TURN = Math.PI * 2;
+const GOLD = "213, 172, 106";
+const SILVER = "158, 197, 220";
+
+function starField(count) {
+  let seed = 1729;
+  const sample = () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  return Array.from({ length: count }, (_, i) => ({
+    x: sample(),
+    y: sample(),
+    size: 0.55 + sample() * 1.05,
+    phase: sample() * FULL_TURN,
+    speed: 1.2 + sample() * 3,
+    gold: i % 6 === 0,
+  }));
+}
+
+function point(x, y, radiusX, radiusY, angle) {
+  return [x + Math.cos(angle) * radiusX, y + Math.sin(angle) * radiusY];
+}
+
 export function initCanvas() {
   const canvas = document.getElementById("void-traces-canvas");
-  if (!canvas) return;
+  const ctx = canvas?.getContext("2d", { alpha: true });
+  if (!ctx) return;
 
-  const ctx = canvas.getContext("2d", { alpha: true, desynchronized: true });
-  const TARGET_FPS = 15;
-  const SPEED_MULTI = 2;
-  const PARTICLE_COUNT = 15;
-  const CELL_SIZE = 12;
-  const MIN_SEGMENT = 15;
-  const TURN_PROBABILITY = 0.05;
-  const BASE_MAX_LENGTH = 180;
-  const HALO_WIDTH = 5;
-  const CORE_WIDTH = 1.6;
-  const VIA_R = 2.6;
+  const preference = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+  const stars = starField(90);
+  let width, height, timer, frame;
+  let theme, accent;
+  let elapsed = 0;
 
-  const resolveThemeColorRGB = () => {
-    const colorStr = getComputedStyle(document.body).getPropertyValue("--active-theme-color").trim();
-    if (!colorStr) return "212, 175, 55";
-
-    if (colorStr.startsWith("#")) {
-      const hex = colorStr.slice(1);
-      if (hex.length === 6) {
-        const r = parseInt(hex.slice(0, 2), 16);
-        const g = parseInt(hex.slice(2, 4), 16);
-        const b = parseInt(hex.slice(4, 6), 16);
-        return `${r}, ${g}, ${b}`;
-      }
+  function themeAccent() {
+    if (theme !== document.body.className) {
+      theme = document.body.className;
+      const value = getComputedStyle(document.body).getPropertyValue("--active-theme-color").trim();
+      const hex = /^#([\da-f]{6})$/i.exec(value)?.[1];
+      accent = hex ? [0, 2, 4].map(index => Number.parseInt(hex.slice(index, index + 2), 16)).join(", ") : SILVER;
     }
-    
-    if (colorStr.startsWith("var(")) {
-      const varName = colorStr.match(/var\(([^)]+)\)/)?.[1]?.trim();
-      if (varName) {
-        const resolved = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
-        if (resolved.startsWith("#")) {
-          const hex = resolved.slice(1);
-          const r = parseInt(hex.slice(0, 2), 16);
-          const g = parseInt(hex.slice(2, 4), 16);
-          const b = parseInt(hex.slice(4, 6), 16);
-          return `${r}, ${g}, ${b}`;
-        }
-      }
-    }
-
-    return "212, 175, 55";
-  };
-
-  let colorCache = null;
-  let colorCacheKey = null;
-  const getThemeColorRGB = () => {
-    const key = document.body?.className ?? "";
-    if (key !== colorCacheKey || !colorCache) {
-      colorCacheKey = key;
-      colorCache = resolveThemeColorRGB();
-    }
-    return colorCache;
-  };
-
-  let width,
-    height,
-    cols,
-    rows,
-    grid = [],
-    particles = [];
-  const frameDelay = 1000 / TARGET_FPS;
-  const directions = [
-    { dx: 0, dy: -1 },
-    { dx: 1, dy: -1 },
-    { dx: 1, dy: 0 },
-    { dx: 1, dy: 1 },
-    { dx: 0, dy: 1 },
-    { dx: -1, dy: 1 },
-    { dx: -1, dy: 0 },
-    { dx: -1, dy: -1 },
-  ];
-
-  function isGridOccupied(x, y) {
-    if (x < 0 || x >= cols || y < 0 || y >= rows) return true;
-    return grid[x][y] !== null;
+    return accent;
   }
 
-  function isPathClear(x, y, dx, dy) {
-    const tx = x + dx;
-    const ty = y + dy;
-    if (isGridOccupied(tx, ty)) return false;
-
-    if (dx !== 0 && dy !== 0) {
-      if (isGridOccupied(x + dx, y) || isGridOccupied(x, y + dy)) {
-        return false;
-      }
+  function arc(x, y, rx, ry, from, to, color, thickness = 1) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = thickness;
+    ctx.beginPath();
+    for (let step = 0; step <= 40; step++) {
+      const at = from + (to - from) * step / 40;
+      const coords = point(x, y, rx, ry, at);
+      if (step === 0) ctx.moveTo(...coords);
+      else ctx.lineTo(...coords);
     }
-    return true;
+    ctx.stroke();
   }
 
-  function spawnBus() {
-    const waiting = particles.filter((p) => p.state === "waiting_to_spawn");
-    if (waiting.length < 2) return;
+  function ring(side, time, shade) {
+    const left = side === -1;
+    const rx = Math.min(460, Math.max(112, width * .24));
+    const inset = Math.min(width * .18, Math.max(width * .05, (width - 1190) * .24));
+    const x = left ? inset - rx : width - inset + rx;
+    const y = height * (left ? .67 : .39);
+    const ry = Math.min(520, height * .71);
+    const middle = left ? 0 : Math.PI;
+    arc(x, y, rx + 16, ry + 25, middle - 1.21, middle + 1.21, `rgba(${SILVER}, .12)`);
+    arc(x, y, rx, ry, middle - 1.22, middle + 1.22, `rgba(${GOLD}, .38)`);
+    arc(x, y, rx - 4, ry - 7, middle - 1.22, middle + 1.22, `rgba(${GOLD}, .10)`);
+    arc(x, y, rx - 25, ry - 39, middle - 1.12, middle + 1.12, `rgba(${shade}, .17)`);
 
-    const side = Math.floor(Math.random() * 4);
-    let basex, basey, tdir;
-    if (side === 0) {
-      basex = 1;
-      basey = Math.floor(Math.random() * (rows - 10)) + 5;
-      tdir = 2;
-    } else if (side === 1) {
-      basex = cols - 2;
-      basey = Math.floor(Math.random() * (rows - 10)) + 5;
-      tdir = 6;
-    } else if (side === 2) {
-      basex = Math.floor(Math.random() * (cols - 10)) + 5;
-      basey = 1;
-      tdir = 4;
-    } else {
-      basex = Math.floor(Math.random() * (cols - 10)) + 5;
-      basey = rows - 2;
-      tdir = 0;
+    ctx.strokeStyle = `rgba(${GOLD}, .26)`;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let i = -9; i <= 9; i++) {
+      const angle = middle + i * .11;
+      const tickLength = i % 3 === 0 ? 9 : 4;
+      ctx.moveTo(...point(x, y, rx + 4, ry + 6, angle));
+      ctx.lineTo(...point(x, y, rx + 4 + tickLength, ry + 6 + tickLength, angle));
     }
+    ctx.stroke();
 
-    const busSize = Math.floor(Math.random() * 3) + 2;
-    for (let i = 0; i < busSize; i++) {
-      if (waiting.length === 0) break;
-      const p = waiting.pop();
-
-      let ox = basex;
-      let oy = basey;
-      if (tdir === 2 || tdir === 6) oy += i * 2;
-      else ox += i * 2;
-
-      if (isGridOccupied(ox, oy)) {
-        p.state = "waiting_to_spawn";
-      } else {
-        p.gx = ox;
-        p.gy = oy;
-        p.dirIdx = tdir;
-        p.baseDir = tdir;
-        p.pushPath(ox, oy);
-        p.state = "drawing";
-      }
-    }
+    const phase = time / 31 + (left ? .17 : .58);
+    const position = phase % 1;
+    const angle = middle - 1.17 + position * 2.34;
+    const fade = Math.sin(position * Math.PI);
+    arc(x, y, rx, ry, angle - .15, angle, `rgba(${GOLD}, ${.62 * fade})`, 1.3);
+    const [px, py] = point(x, y, rx, ry, angle);
+    ctx.fillStyle = `rgba(${GOLD}, ${.8 * fade})`;
+    ctx.fillRect(px - 1.5, py - 1.5, 3, 3);
   }
 
-  class Particle {
-    constructor() {
-      this.fase = Math.random() * Math.PI * 2;
-      this.reset(true);
-    }
-    reset(isInitial = false) {
-      if (this.path && this.path.length > 0) this.clearGrid();
-      this.path = [];
-      this.stepsStraight = 0;
-      this.alpha = 0;
-      this.turns = [];
-      this.myMaxLength = BASE_MAX_LENGTH * (0.6 + Math.random());
-      this.state = "waiting_to_spawn";
-      this.baseDir = 0;
-    }
-    pushPath(x, y) {
-      this.gx = x;
-      this.gy = y;
-      this.path.push({ x, y });
-      grid[x][y] = { id: this };
-    }
-    clearGrid() {
-      for (let p of this.path) {
-        if (
-          p.x >= 0 &&
-          p.x < cols &&
-          p.y >= 0 &&
-          p.y < rows &&
-          grid[p.x][p.y] &&
-          grid[p.x][p.y].id === this
-        ) {
-          grid[p.x][p.y] = null;
-        }
-      }
-    }
-    updateMove() {
-      const currentDir = directions[this.dirIdx];
-      const nextX = this.gx + currentDir.dx;
-      const nextY = this.gy + currentDir.dy;
-
-      const canGoStraight = isPathClear(this.gx, this.gy, currentDir.dx, currentDir.dy);
-
-      if (
-        canGoStraight &&
-        (this.stepsStraight < MIN_SEGMENT || Math.random() > TURN_PROBABILITY)
-      ) {
-        this.pushPath(nextX, nextY);
-        this.stepsStraight++;
-        return true;
-      }
-
-      if (!canGoStraight && this.stepsStraight < MIN_SEGMENT) {
-        return false;
-      }
-
-      const turnOffsets = [1, -1];
-      if (Math.random() < 0.5) turnOffsets.reverse();
-
-      for (let offset of turnOffsets) {
-        const newDirIdx = (this.dirIdx + offset + 8) % 8;
-
-        let diff = Math.abs(newDirIdx - this.baseDir);
-        if (diff > 4) diff = 8 - diff;
-        if (diff > 2) continue;
-
-        const d = directions[newDirIdx];
-        if (isPathClear(this.gx, this.gy, d.dx, d.dy)) {
-          this.dirIdx = newDirIdx;
-          this.pushPath(this.gx + d.dx, this.gy + d.dy);
-          this.stepsStraight = 0;
-          this.turns.push(this.path.length - 1);
-          return true;
-        }
-      }
-      return false;
-    }
-    update() {
-      if (this.state === "waiting_to_spawn") return;
-
-      if (this.state === "drawing") {
-        if (this.alpha < 1) this.alpha += 0.05;
-        const moved = this.updateMove();
-        if (!moved || this.path.length > this.myMaxLength) {
-          this.state = "retracting";
-        }
-      }
-      if (this.state === "retracting") {
-        if (this.path.length > 0) {
-          const tail = this.path.shift();
-          if (tail && grid[tail.x][tail.y] && grid[tail.x][tail.y].id === this)
-            grid[tail.x][tail.y] = null;
-          if (this.turns.length > 0 && this.turns[0] === 0) this.turns.shift();
-          this.turns = this.turns.map((t) => t - 1);
-
-          if (this.path.length > 0) {
-            const tail2 = this.path.shift();
-            if (
-              tail2 &&
-              grid[tail2.x][tail2.y] &&
-              grid[tail2.x][tail2.y].id === this
-            )
-              grid[tail2.x][tail2.y] = null;
-            if (this.turns.length > 0 && this.turns[0] === 0)
-              this.turns.shift();
-            this.turns = this.turns.map((t) => t - 1);
-          }
-        } else {
-          this.reset(false);
-        }
-      }
-    }
-    draw(activeColor, tick) {
-      if (this.path.length < 2) return;
-      const sx = (x) => x * CELL_SIZE + CELL_SIZE / 2;
-      const sy = (y) => y * CELL_SIZE + CELL_SIZE / 2;
-
-      const n = this.path.length;
-      const cola = this.path[0];
-      const cabeza = this.path[n - 1];
-      const base = (this.state === "retracting" ? 0.5 : 1) * this.alpha;
-      if (base <= 0) return;
-
-      const trazo = ctx.createLinearGradient(sx(cola.x), sy(cola.y), sx(cabeza.x), sy(cabeza.y));
-      trazo.addColorStop(0, `rgba(${activeColor}, 0)`);
-      trazo.addColorStop(0.3, `rgba(${activeColor}, 0.45)`);
-      trazo.addColorStop(1, `rgba(${activeColor}, 1)`);
-      ctx.strokeStyle = trazo;
-
-      ctx.beginPath();
-      ctx.moveTo(sx(cola.x), sy(cola.y));
-      for (let i = 1; i < n; i++) ctx.lineTo(sx(this.path[i].x), sy(this.path[i].y));
-
-      ctx.globalAlpha = 0.1 * base;
-      ctx.lineWidth = HALO_WIDTH;
-      ctx.stroke();
-      ctx.globalAlpha = 0.85 * base;
-      ctx.lineWidth = CORE_WIDTH;
-      ctx.stroke();
-
-      if (this.turns.length) {
-        ctx.beginPath();
-        for (const tIndex of this.turns) {
-          if (tIndex <= 0 || tIndex >= n) continue;
-          const pt = this.path[tIndex];
-          // moveTo to the circle edge: without it arc joins with a line from the previous via
-          ctx.moveTo(sx(pt.x) + VIA_R, sy(pt.y));
-          ctx.arc(sx(pt.x), sy(pt.y), VIA_R, 0, Math.PI * 2);
-        }
-        ctx.globalAlpha = 0.9 * base;
-        ctx.lineWidth = 1.2;
-        ctx.stroke();
-      }
-
-      if (this.state === "drawing") {
-        const hx = sx(cabeza.x);
-        const hy = sy(cabeza.y);
-        ctx.globalAlpha = (0.7 + 0.3 * Math.sin(tick * 0.35 + this.fase)) * this.alpha;
-        ctx.fillStyle = "#fff";
-        ctx.beginPath();
-        ctx.moveTo(hx, hy - 3.5);
-        ctx.lineTo(hx + 3.5, hy);
-        ctx.lineTo(hx, hy + 3.5);
-        ctx.lineTo(hx - 3.5, hy);
-        ctx.closePath();
-        ctx.fill();
-      }
-
-      ctx.globalAlpha = 1;
-    }
-  }
-
-  function initSystem() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5) * 0.5;
-    width = window.innerWidth;
-    height = window.innerHeight;
-    canvas.width = width * dpr;
-    canvas.height = height * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    // setting canvas.width resets context state, so persistent styles are restored here
-    ctx.globalCompositeOperation = "lighter";
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-
-    cols = Math.ceil(width / CELL_SIZE);
-    rows = Math.ceil(height / CELL_SIZE);
-    grid = new Array(cols).fill(null).map(() => new Array(rows).fill(null));
-    particles = [];
-    for (let i = 0; i < PARTICLE_COUNT; i++) particles.push(new Particle());
-  }
-
-  let resizeTimeout;
-  window.addEventListener("resize", () => {
-    clearTimeout(resizeTimeout);
-    resizeTimeout = setTimeout(initSystem, 200);
-  });
-  initSystem();
-
-  let tick = 0;
-  function frame() {
-    if (Math.random() < 0.05) spawnBus();
-    const activeColor = getThemeColorRGB();
-
+  function draw(time) {
     ctx.clearRect(0, 0, width, height);
-    for (let i = 0; i < SPEED_MULTI; i++) particles.forEach((p) => p.update());
-    particles.forEach((p) => p.draw(activeColor, tick));
-    tick++;
+    const shade = themeAccent();
+    const compact = width < 700;
+    const count = compact ? 34 : stars.length;
+    for (let index = 0; index < count; index++) {
+      const star = stars[index];
+      const x = star.x * width;
+      const y = (star.y * height + time * star.speed) % height;
+      const edgeFade = Math.min(1, y / 20, (height - y) / 20);
+      const opacity = (.19 + Math.sin(star.phase + time * .37) * .10) * edgeFade;
+      ctx.fillStyle = `rgba(${star.gold ? GOLD : SILVER}, ${opacity})`;
+      ctx.fillRect(x, y, star.size, star.size);
+    }
+    if (!compact) {
+      ring(-1, time, shade);
+      ring(1, time, shade);
+    }
+  }
 
+  function resize() {
+    const scale = Math.min(window.devicePixelRatio || 1, 1.25) * .8;
+    width = Math.max(1, window.innerWidth);
+    height = Math.max(1, window.innerHeight);
+    canvas.width = Math.max(1, Math.round(width * scale));
+    canvas.height = Math.max(1, Math.round(height * scale));
+    ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
+    draw(preference?.matches ? 0 : elapsed);
+  }
+
+  function schedule() {
+    if (preference?.matches || document.hidden) return;
+    timer = setTimeout(() => {
+      frame = requestAnimationFrame(() => {
+        elapsed += FRAME_MS / 1000;
+        draw(elapsed);
+        schedule();
+      });
+    }, FRAME_MS);
+  }
+
+  function syncMotion() {
+    clearTimeout(timer);
+    if (frame !== undefined) globalThis.cancelAnimationFrame?.(frame);
+    if (preference?.matches) draw(0);
     schedule();
   }
 
-  let pending;
-  function schedule() {
-    clearTimeout(pending);
-    pending = setTimeout(() => requestAnimationFrame(frame), frameDelay);
-  }
-
-  const quieto = window.matchMedia?.("(prefers-reduced-motion: reduce)");
-  if (quieto?.matches) {
-    for (let i = 0; i < 120; i++) {
-      if (i % 8 === 0) spawnBus();
-      particles.forEach((p) => p.update());
-    }
-    const activeColor = getThemeColorRGB();
-    particles.forEach((p) => p.draw(activeColor, 0));
-  } else {
-    frame();
-  }
+  window.addEventListener("resize", resize);
+  document.addEventListener?.("visibilitychange", syncMotion);
+  preference?.addEventListener("change", syncMotion);
+  resize();
+  schedule();
 }

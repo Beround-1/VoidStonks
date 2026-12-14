@@ -90,3 +90,20 @@ test("el color del tema se resuelve una vez por tema, no una por frame", async (
     maxFrames = 3;
   }
 });
+
+test("el movimiento reducido no programa cuadros", async () => {
+  const previous = globalThis.matchMedia;
+  globalThis.matchMedia = () => ({ matches: true, addEventListener() {} });
+  try {
+    maxFrames = 0;
+    await new Promise(resolve => setTimeout(resolve, 180));
+    await conCanvas(async () => {
+      initCanvas();
+      await new Promise(resolve => setTimeout(resolve, 180));
+      assert.equal(frames, 0);
+    });
+  } finally {
+    globalThis.matchMedia = previous;
+    maxFrames = 3;
+  }
+});

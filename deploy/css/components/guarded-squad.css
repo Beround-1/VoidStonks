@@ -13,7 +13,18 @@
     --wf-gold-text: #ecc482;
 }
 
-html, body { background: #080d17; }
+html {
+    background: #070c15;
+}
+
+body {
+    background:
+        radial-gradient(ellipse at 2% 64%, #102c3d 0, transparent 43%),
+        radial-gradient(ellipse at 100% 32%, #252035 0, transparent 35%),
+        radial-gradient(ellipse at 76% 103%, #101d30 0, transparent 47%),
+        #070c15;
+    background-attachment: fixed;
+}
 
 .site-header {
     background: #090f19;
