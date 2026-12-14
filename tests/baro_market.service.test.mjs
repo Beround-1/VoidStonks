@@ -27,6 +27,7 @@ test("keeps mod ranks separate and excludes incomplete events and arrival-day pr
   assert.equal(unranked.recovery, 3);
   assert.equal(unranked.repeatedDrop, true);
   assert.equal(rows.find(row => row.rank === 10).typical, 0);
+  assert.equal(rows.find(row => row.rank === 10).recoverySamples, 0);
   assert.equal(rows.find(row => row.id === "sparse").now, null);
   assert.deepEqual(backtest, { signals: 1, hits: 1 });
 });

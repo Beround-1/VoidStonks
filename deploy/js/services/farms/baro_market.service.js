@@ -90,15 +90,16 @@ export function buildBaroMarket(snapshot) {
           if (visit.change <= -10) backtest.hits++;
         });
       }
-      const drops = editions.filter(visit => visit.change <= -10).length;
+      const dropVisits = editions.filter(visit => visit.change <= -10);
+      const measurableRecoveries = dropVisits.filter(visit => visit.recovery);
       return {
-        ...item, rank, series, now, editions, drops,
+        ...item, rank, series, now, editions, drops: dropVisits.length,
         last: item.visits.at(-1),
         change: now && prior ? (now.price / prior.price - 1) * 100 : null,
         typical: editions.length ? median(editions.map(visit => visit.change)) : null,
         repeatedDrop: repeatedDrop(editions),
-        recovery: editions.filter(({ recovery, before }) => recovery && recovery.price >= before.price).length,
-        recoverySamples: editions.filter(visit => visit.recovery).length,
+        recovery: measurableRecoveries.filter(({ recovery, before }) => recovery.price >= before.price).length,
+        recoverySamples: measurableRecoveries.length,
       };
     });
   });
