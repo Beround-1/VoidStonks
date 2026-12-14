@@ -39,6 +39,7 @@ import { state, saveAppState, updateInventoryCount, TABS } from "./state.js";
 import { aplicarCtx, refreshDeeplinkTexts } from "./utils/deeplinks.js";
 import { getRelicStatus } from "./utils/ui_utils.js";
 import { renderFarmsTab, stopFarmsTimers } from "./ui.components/farms/ui_farms.js";
+import { briefingTabLabel, renderBriefing } from "./ui.components/farms/ui_briefing.js";
 import { renderFarmRoutes } from "./ui.components/farms/ui_farm_routes.js";
 import { renderInventory, updateInventoryPanelLabels } from "./ui.components/inventory/ui_inventory.js";
 import { renderPrimeInventory } from "./ui.components/inventory/ui_prime_inventory.js";
@@ -70,7 +71,9 @@ export function cargaRivens() {
 }
 
 function initTabContent(mode) {
-  if (mode === "riven") {
+  if (mode === "briefing") {
+    renderBriefing();
+  } else if (mode === "riven") {
     cargaRivens().then((m) => m.initRivenMarketIndex()).catch(console.error);
     applyArbTexts();
   } else if (mode === "relic") {
@@ -253,6 +256,7 @@ function updateTabSubtitle(mode) {
 }
 
 function updateNavTabs(t) {
+  setTab("btn-briefing", briefingTabLabel(), briefingTabLabel());
   setTab("btn-relic", t.menuRelic || "Reliquia", t.tooltips.tabRelic);
   setTab("btn-set", t.menuSet || "Set", t.tooltips.tabSet);
   setTab("btn-riven", t.menuRiven || "Riven", t.tooltips.tabRiven);
@@ -458,6 +462,7 @@ function triggerSideEffects(t) {
 
   renderSetTracker();
   if (state.activeTab === "bounties") renderFarmsTab();
+  if (state.activeTab === "briefing") renderBriefing();
   if (state.activeTab === "relic") renderFarmRoutes().catch(console.error);
   if (state.activeTab === "set" && Object.keys(state.itemsDatabase || {}).length) {
     globalThis.searchSet?.();

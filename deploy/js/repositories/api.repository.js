@@ -31,6 +31,19 @@ export async function fetchEndgameMarketHistory() {
     return response.json();
 }
 
+export async function fetchBriefingWeeklies(language) {
+    const region = ["ru", "es"].includes(language) ? language : "pc";
+    const get = async field => {
+        const response = await fetchWithTimeout(`https://api.warframestat.us/${region}/${field}`, { timeout: 6000 });
+        return response.ok ? response.json() : null;
+    };
+    const [archimedeas, circuit] = await Promise.all([
+        get("archimedeas").catch(() => null),
+        get("duviriCycle").catch(() => null),
+    ]);
+    return { archimedeas, circuit };
+}
+
 async function fetchRotating(query, { force = false, timeout = 15000, cache = "no-cache" } = {}) {
     let url = `${WORKER_URL}?${query}`;
     if (force) url += `&_cb=${Date.now()}`;

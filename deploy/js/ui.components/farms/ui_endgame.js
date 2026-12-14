@@ -86,6 +86,11 @@ export function endgameLabel() {
   return (words[state.currentLang] || words.en).tab;
 }
 
+export function openEndgameBuilds() {
+  view = "builds";
+  globalThis.navegarA?.({ tab: "bounties", ctx: "endgame" });
+}
+
 export function selectEndgameRows(rows, { period, category, sort, query, minSales = 1 }) {
   const tokens = searchKey(query).split(/\s+/).filter(Boolean);
   return rows.filter(row => {

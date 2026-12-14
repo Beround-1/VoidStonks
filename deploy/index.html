@@ -93,6 +93,7 @@
   <link rel="stylesheet" href="css/components/orders.css?v=1.6" />
   <link rel="stylesheet" href="css/components/lich-weapons.css?v=1.4" />
   <link rel="stylesheet" href="css/components/endgame.css" />
+  <link rel="stylesheet" href="css/components/briefing.css" />
   <link rel="stylesheet" href="css/components/traders.css?v=4.3" />
   <link rel="stylesheet" href="css/components/goals.css?v=1.0" />
   <link rel="stylesheet" href="css/components/hoy.css?v=1.0" />
@@ -636,6 +637,10 @@
   <div class="card" id="main-card">
     <div class="card-top-bar">
       <div class="tabs" role="tablist">
+        <button id="btn-briefing" class="tab-btn briefing" role="tab" aria-controls="mode-briefing" aria-selected="false" onclick="switchTab('briefing')">
+          <img src="assets/fissureicon.webp" class="tab-icon-img" alt="" />
+          <span id="tab-briefing-text">Operations</span>
+        </button>
         <button id="btn-relic" class="tab-btn active" role="tab" aria-selected="true" onclick="switchTab('relic')">
           <img src="assets/remolino.webp" class="tab-icon-img" alt="Relic Icon" />
           <span id="tab-relic-text">Reliquia</span>
@@ -691,6 +696,7 @@
     </div>
 
     <div class="content-area">
+      <section id="mode-briefing" class="hidden" role="tabpanel" aria-labelledby="btn-briefing"></section>
     <p id="tab-subtitle" class="tab-subtitle"></p>
       <div id="loading">
         <div id="loadingText">Loading...</div>

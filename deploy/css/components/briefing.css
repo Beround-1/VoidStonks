@@ -1,0 +1,77 @@
+#mode-briefing {
+    --brief-accent: #f5b755;
+    --brief-muted: #b7c1cb;
+    --brief-edge: rgb(205 181 140 / 23%);
+    --brief-bg: #171d24;
+    color: #f7f2e8;
+    padding-bottom: 20px;
+}
+
+.brief-hero {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: end;
+    min-height: clamp(190px, 26vw, 310px);
+    padding: clamp(20px, 5vw, 58px);
+    overflow: hidden;
+    background: linear-gradient(95deg, #11151c 12%, rgb(17 21 28 / 91%) 43%, rgb(17 21 28 / 15%)),
+        url("../../assets/fondo.webp") center 44% / cover;
+    border: 1px solid var(--brief-edge);
+    border-top: 2px solid var(--brief-accent);
+    border-radius: 12px 12px 4px 4px;
+}
+
+.brief-hero > div { max-width: 610px; }
+.brief-hero p:first-child { color: var(--brief-accent); font-size: .73rem; font-weight: 800; letter-spacing: .14em; }
+.brief-hero h2 { margin: 3px 0 9px; font-size: clamp(2rem, 5.5vw, 4.45rem); line-height: .99; letter-spacing: -.045em; text-wrap: balance; }
+.brief-hero p:last-child { max-width: 48ch; margin: 0; color: #e0d9cb; font-size: clamp(.91rem, 1.35vw, 1.1rem); }
+
+.brief-goals, .brief-actions, .brief-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.brief-goals { margin: 12px 0; }
+.brief-goals > button { flex: 1 1 145px; }
+.brief-layout { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(230px, 1fr); gap: 12px; }
+.brief-side, .brief-list { display: grid; align-content: start; gap: 12px; }
+.brief-panel { background: var(--brief-bg); border: 1px solid var(--brief-edge); border-radius: 8px; padding: clamp(13px, 2.4vw, 25px); }
+.brief-panel :is(h3, h4) { margin: 0 0 8px; }
+.brief-panel h3 { font-size: clamp(1.15rem, 2vw, 1.6rem); }
+.brief-panel p { margin: 8px 0 12px; line-height: 1.45; }
+.brief-diary { margin-top: 12px; }
+.brief-diary ul { padding-left: 1.2em; }
+.brief-controls { margin-bottom: 16px; }
+.brief-controls[hidden] { display: none; }
+.brief-controls label { display: grid; gap: 5px; color: var(--brief-muted); font-size: .78rem; }
+.brief-list article { padding-block: 10px; border-top: 1px solid var(--brief-edge); }
+.brief-note { color: var(--brief-muted); font-size: .79rem; }
+.brief-warn { display: inline-block; vertical-align: middle; color: var(--brief-accent); font-size: .75rem; }
+
+.brief-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 96px), 1fr));
+    gap: 9px;
+    margin: 14px 0;
+}
+.brief-metrics > div { border-top: 1px solid var(--brief-edge); padding-top: 8px; }
+.brief-metrics dt { color: var(--brief-muted); font-size: .75rem; }
+.brief-metrics dd { margin: 3px 0 0; font-size: 1.25rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+
+#mode-briefing a { color: #f5d79c; text-underline-offset: 4px; }
+#mode-briefing button, .brief-controls select {
+    color: #f7f2e8;
+    background: #212832;
+    border: 1px solid var(--brief-edge);
+    border-radius: 6px;
+    min-height: 38px;
+    padding: 7px 12px;
+    font: inherit;
+    font-size: .86rem;
+}
+#mode-briefing button { cursor: pointer; }
+#mode-briefing button:hover { border-color: var(--brief-accent); }
+#mode-briefing button[aria-pressed="true"] { background: var(--brief-accent); color: #151515; font-weight: 750; }
+#mode-briefing :is(a, button, select):focus-visible { outline: 2px solid var(--brief-accent); outline-offset: 3px; }
+.brief-actions { align-items: center; }
+
+@media (max-width: 710px) {
+    .brief-layout { grid-template-columns: 1fr; }
+}

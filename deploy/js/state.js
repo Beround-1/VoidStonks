@@ -1,7 +1,7 @@
 import { rawState, get, set, subscribe } from "./store/state.store.js";
 import { exposeGlobals } from "./utils/global_registry.js";
 
-export const TABS = ["relic", "set", "riven", "lfg", "bounties", "vosfor", "ducat", "orders"];
+export const TABS = ["briefing", "relic", "set", "riven", "lfg", "bounties", "vosfor", "ducat", "orders"];
 
 const INV_TIERS = ["ALL", "LITH", "MESO", "NEO", "AXI", "REQUIEM"];
 const INV_GOALS = ["sets", "plat", "ducats", "ratio", "recent"];
@@ -34,7 +34,7 @@ export const DEFAULT_VISION_SETTINGS = Object.freeze({
 
 Object.assign(rawState, {
   currentLang: "en",
-  activeTab: "relic",
+  activeTab: "briefing",
   settings: { showEmptyPrime: false },
   // players still missing from the squad, only for the recruit message
   playerCount: 1,
@@ -149,7 +149,7 @@ export function loadAppState() {
   const domValues = {};
   if (!saved) {
     state.currentLang = detectLang();
-    return { activeTab: "relic", domValues };
+    return { activeTab: "briefing", domValues };
   }
 
   try {
@@ -195,7 +195,7 @@ export function loadAppState() {
     console.warn("Error cargando save:", e);
   }
 
-  return { activeTab: state.activeTab || "relic", domValues };
+  return { activeTab: state.activeTab || "briefing", domValues };
 }
 
 export function hydrateDOM(domValues) {

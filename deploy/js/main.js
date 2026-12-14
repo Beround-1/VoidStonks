@@ -94,7 +94,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   changeLanguage();
   initTabRouting();
-  switchTab(tabFromUrl() || state.activeTab || "relic");
+  switchTab(tabFromUrl() || "briefing");
   if (state.currentInvView === "parts") globalThis.switchInvView?.("parts");
   if (esEscritorio()) import("./ui.components/ui_desktop_shell.js").then((m) => m.initDesktopShell()).catch(console.error);
   initTabFan();
