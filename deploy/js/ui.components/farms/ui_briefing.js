@@ -85,7 +85,7 @@ function weekly(t, lang, data) {
   const date = new Intl.DateTimeFormat(lang, { dateStyle: "medium", timeStyle: "short" }).format(reset);
   const names = lang === "ru" ? ["Глубинная Архимедея", "Временная Архимедея"] : ["Deep Archimedea", "Temporal Archimedea"];
   const arch = data?.archimedeas.map(event => {
-    const index = event.typeKey?.includes("HEX") ? 1 : 0;
+    const index = event.typeKey?.replace(/[^A-Z]/g, "").endsWith("HEX") ? 1 : 0;
     const missions = (event.missions || []).map(mission => safe(mission.missionType)).join(" → ");
     return `<p><strong>${names[index]}</strong><br>${missions}</p>`;
   }).join("");
@@ -113,7 +113,8 @@ function routeCard(route, t, number) {
 }
 
 function collection(sets, t, number) {
-  return `<h3>${t.collection}</h3><button type="button" data-brief-inventory>${t.inventory}</button>
+  return `<h3>${t.collection}</h3><div class="brief-actions"><button type="button" data-brief-inventory>${t.inventory}</button>
+    <button type="button" data-brief-refresh>${t.refresh}</button></div>
     ${sets.length ? `<p class="brief-note">${t.setNote}</p><div class="brief-list">${sets.map(set => `<article>
       <h4>${marketLink(set.full)}</h4>
       <p>${set.missing.length ? `${t.missing} · ${set.missing.map(part => `${part.count} × ${marketLink(part.row)}`).join(", ")}` : t.complete}</p>
@@ -183,6 +184,10 @@ export async function renderBriefing() {
       result.querySelector("[data-brief-inventory]").onclick = () => {
         globalThis.switchInvView?.("parts");
         globalThis.toggleInventoryPanel?.(true);
+      };
+      result.querySelector("[data-brief-refresh]").onclick = () => {
+        update();
+        result.querySelector("[data-brief-refresh]").focus();
       };
     }
     pane.querySelector("[data-brief-moves]").innerHTML = `${data.moves.map(({ row, ratio }) =>

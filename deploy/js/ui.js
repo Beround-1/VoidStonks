@@ -231,7 +231,7 @@ const setPlaceholder = (id, text) => {
 function syncInvToggle(mode) {
   const invBtn = document.getElementById("inv-toggle-btn");
   if (!invBtn) return;
-  const applies = ["relic", "set", "bounties", "ducat"].includes(mode);
+  const applies = ["briefing", "relic", "set", "bounties", "ducat"].includes(mode);
   invBtn.classList.remove("hidden");
   invBtn.style.display = "flex";
   invBtn.classList.toggle("is-not-here", !applies);
