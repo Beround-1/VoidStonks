@@ -1,23 +1,23 @@
 <!doctype html>
-<html lang="en">
+<html lang="ru">
 
 <head>
   <meta charset="UTF-8" />
-  <title>User Guide / Guía de Uso - VoidStonks (Warframe)</title>
+  <title>Гайд по Guarded Squad — Warframe</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="User guide for VoidStonks: how the Relic, Prime Set, Riven, Vosfor tabs and the inventory scanner work in this Warframe tool. Guía de uso." />
+  <meta name="description" content="Русский гайд по Guarded Squad: фарм, реликвии, наборы, трейдеры и цены Warframe Market." />
   <meta name="keywords" content="Warframe guide, Riven price, relic farming, Vosfor, prime parts, VoidStonks" />
   <meta name="robots" content="index, follow" />
-  <link rel="canonical" href="https://voidstonks.com/guide.html" />
-  <link rel="icon" type="image/png" href="https://wiki.warframe.com/images/VoidTraces.png" />
+  <link rel="canonical" href="https://warframe.anisolo.online/guide.html" />
+  <link rel="icon" type="image/webp" href="assets/guarded-squad-mark.webp" />
 
   <style>
-    :root { --bg:#0b0e13; --panel:#12171f; --border:rgba(0,229,255,0.18); --text:#d7e2ea; --muted:#8ea0ad; --accent:#00e5ff; }
+    :root { --bg:#080d17; --panel:#101a28; --border:#2d3e54; --text:#e0e9f2; --muted:#a6b5c8; --accent:#69e4ee; }
     * { box-sizing:border-box; }
     body { margin:0; background:radial-gradient(1200px 600px at 50% -10%,#101821,var(--bg)); color:var(--text); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; line-height:1.65; padding:40px 16px 80px; }
     .wrap { max-width:880px; margin:0 auto; background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:32px clamp(18px,4vw,44px); }
     a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
-    h1 { font-size:1.7rem; margin:0 0 4px; color:#fff; }
+    h1 { font-size:1.7rem; margin:0 0 4px; color:#f7eacf; }
     h2 { font-size:1.3rem; margin:40px 0 10px; color:var(--accent); border-bottom:1px solid var(--border); padding-bottom:6px; }
     h3 { font-size:1.05rem; margin:22px 0 6px; color:#fff; }
     p,li { color:var(--text); } .muted { color:var(--muted); font-size:0.9rem; } ul { padding-left:20px; }
@@ -32,24 +32,80 @@
   </style>
 </head>
 
-<body>
+<body data-default-lang="ru" data-title-ru="Гайд по Guarded Squad — Warframe" data-title-en="Guarded Squad User Guide — Warframe" data-title-es="Guía de Guarded Squad — Warframe">
   <div class="wrap">
     <div class="topbar">
-      <a class="back" href="index.html">&larr; VoidStonks</a>
-      <div class="lang-toggle" role="group" aria-label="Language">
+      <a class="back" href="index.html">&larr; Guarded Squad</a>
+      <div class="lang-toggle" role="group" aria-label="Language / Язык">
+        <button type="button" data-set-lang="ru">RU</button>
         <button type="button" data-set-lang="en">EN</button>
         <button type="button" data-set-lang="es">ES</button>
       </div>
     </div>
 
+    <section data-lang="ru" class="show">
+      <h1>Гайд по Guarded Squad</h1>
+      <p class="muted">Где фармить, что открывать и когда продавать в Warframe.</p>
+
+      <nav class="toc" aria-label="Оглавление">
+        <ul>
+          <li><a href="#g-context">О клане и сайте</a></li>
+          <li><a href="#r-relic">Реликвии</a> · <a href="#r-set">Наборы</a> · <a href="#r-riven">Ривены</a></li>
+          <li><a href="#r-farms">Фарм, ротации и Баро</a> · <a href="#r-vosfor">Восфор</a> · <a href="#r-ducat">Дукаты</a></li>
+          <li><a href="#r-scanner">Сканер инвентаря</a></li>
+        </ul>
+      </nav>
+
+      <h2 id="g-context">О клане и сайте</h2>
+      <p><strong>Guarded Squad</strong> — лунный клан Warframe из альянса <strong>Imperium of Voids</strong>. Клан основал <strong>iDominiqe</strong>. На клановой эмблеме — бирюзово-розовая медуза с черепом. Её можно увидеть и в шапке сайта. На клановом скриншоте у Guarded Squad был 11-й ранг и 44 участника.</p>
+      <p>Сайт помогает решить, чем заняться сегодня. Есть полчаса и нужны деньги в игре — открой «Операции». Хочешь добить прайм-набор — посмотри, каких деталей не хватает. Закупаешься у Баро — сравни прошлые визиты и цены в платине.</p>
+
+      <h3>С чего начать</h3>
+      <ul>
+        <li><a href="/#briefing">Операции</a> — выбери цель и укажи, сколько у тебя времени. Сайт подберёт маршрут с учётом активных разрывов и твоих запасов.</li>
+        <li><a href="/#bounties/market">Что фармить</a> — сравни предметы по числу закрытых сделок за сутки или семь дней. В строке предмета есть ссылка на источник добычи.</li>
+        <li><a href="/#bounties/traders">Трейдеры</a> — проверь ротацию Варзии, ближайший визит Баро и рынок его предметов.</li>
+      </ul>
+
+      <h3>Как читать цены</h3>
+      <p>Цена выставления — сколько продавец просит сейчас. Медиана закрытых сделок — ориентир по ценам, зафиксированным в истории Warframe Market. Посмотри и на количество продаж. Если цена высокая, а сделок мало, предмет может долго висеть на рынке.</p>
+
+      <h2 id="r-relic">Реликвии</h2>
+      <p>Введи название, например <strong>Axi K14</strong>. Увидишь шесть возможных наград, их редкость и оценку цены. Если нужна обычная награда, сравни шансы с нетронутой реликвией до траты следов. Для редкого дропа проверь вариант с улучшением и отрядом.</p>
+
+      <h2 id="r-set">Наборы</h2>
+      <p>Найди прайм-варфрейма или оружие и отметь детали, которые уже есть. Сайт покажет остаток и цену целого набора. Сравни её с ценами деталей, если решаешь, продавать их сейчас или сначала собрать комплект.</p>
+
+      <h2 id="r-riven">Ривены</h2>
+      <p>Укажи оружие и характеристики мода разлома. Сайт покажет примерный диапазон цены и подскажет, какие характеристики ценятся на этом оружии. Для сделки сверяй оценку с похожими модами на рынке.</p>
+
+      <h2 id="r-farms">Фарм, ротации и Баро</h2>
+      <ul>
+        <li><strong>Что фармить</strong> — спрос за сутки и за семь дней. Смотри на цену и объём продаж одновременно.</li>
+        <li><strong>Награды</strong> и <strong>Вращение оружия</strong> — активные контракты и ротации. Для поиска группы есть LFG с готовыми сообщениями.</li>
+        <li><strong>Трейдеры → Баро и рынок</strong> — таймер визита, архив ассортимента, сравнение цены до и после приезда и список предметов, за которыми ты следишь. До визита сигнал условный. Состав подтверждается, когда Баро появляется в игре.</li>
+      </ul>
+
+      <h2 id="r-vosfor">Восфор</h2>
+      <p>Сравни наборы арканов у Лойда по ожидаемой ценности. Если у тебя есть копии аркана, посмотри, что выгоднее по оценке сайта — продать их поштучно, поднять ранг и продать одним лотом или разобрать на восфор.</p>
+
+      <h2 id="r-ducat">Дукаты</h2>
+      <p>Вкладка сравнивает стоимость прайм-деталей в платине и дукатах. Если копишь на Баро, отсортируй детали по количеству дукатов на одну платину, которую мог бы получить за продажу.</p>
+
+      <h2 id="r-scanner">Сканер инвентаря</h2>
+      <p>Открой сканер, выбери окно Warframe и задержись на экране инвентаря несколько секунд. Сканер читает названия и количество на твоём устройстве. Детали можно отметить вручную в панели инвентаря.</p>
+      <p class="muted"><a href="privacy.html">Конфиденциальность</a> · <a href="scanner.html">Подробнее о сканере</a></p>
+    </section>
+
+
     <section data-lang="en">
-      <h1>VoidStonks User Guide</h1>
+      <h1>Guarded Squad User Guide</h1>
       <p class="muted">What each part of the app does, tab by tab, plus the inventory scanner.</p>
 
       <div class="toc">
         <strong>Contents</strong>
         <ul>
-          <li><a href="#g-context">General</a></li>
+          <li><a href="#g-general">General</a></li>
           <li><a href="#g-relic">1. Relic tab</a></li>
           <li><a href="#g-set">2. Prime Set tab</a></li>
           <li><a href="#g-riven">3. Riven tab</a></li>
@@ -60,7 +116,7 @@
         </ul>
       </div>
 
-      <h2 id="g-context">General</h2>
+      <h2 id="g-general">General</h2>
       <h3>Navigation</h3>
       <p>The row of icons at the top switches between the tabs: Relic, Set, Riven, Farms, LFG, Vosfor and Ducats. On mobile only four fit; the rest sit behind the "More" button, which lists each one with a short description. Each tab has its own colour. The app stores your current tab, language and saved items locally in the browser. No account or login is required.</p>
       <h3>Language</h3>
@@ -141,7 +197,7 @@
     </section>
 
     <section data-lang="es">
-      <h1>Guía de Uso de VoidStonks</h1>
+      <h1>Guía de Guarded Squad</h1>
       <p class="muted">Qué hace cada parte de la app, pestaña por pestaña, más el escáner de inventario.</p>
 
       <div class="toc">

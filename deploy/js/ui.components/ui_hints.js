@@ -113,5 +113,7 @@ export function updateGuideLink(tab, lang) {
   const cta = document.getElementById("txt-header-guide-cta");
   if (!cta) return;
   const seccion = GUIDE_SECTION[tab] || "context";
-  cta.href = `guide.html#${lang === "es" ? "e" : "g"}-${seccion}`;
+  const prefix = { ru: "r", en: "g", es: "e" }[lang] || "g";
+  const anchor = seccion === "context" ? { r: "g-context", g: "g-general", e: "e-context" }[prefix] : `${prefix}-${seccion}`;
+  cta.href = `guide.html#${anchor}`;
 }

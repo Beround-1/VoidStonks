@@ -1,8 +1,11 @@
 (function () {
+  const supported = new Set(Array.from(document.querySelectorAll("[data-set-lang]"), button => button.getAttribute("data-set-lang")));
+
   function detectLang() {
     let list = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language];
     for (let i = 0; i < list.length; i++) {
       let code = String(list[i] || "").toLowerCase();
+      if (code.indexOf("ru") === 0 && supported.has("ru")) return "ru";
       if (code.indexOf("es") === 0) return "es";
       if (code.indexOf("en") === 0) return "en";
     }
@@ -16,9 +19,7 @@
     if (!target) return null;
     let sec = target.closest("[data-lang]");
     let l = sec && sec.getAttribute("data-lang");
-    if (l === "es" || l === "en") return l;
-    if (id.indexOf("e-") === 0) return "es";
-    if (id.indexOf("g-") === 0) return "en";
+    if (supported.has(l)) return l;
     return null;
   }
 
@@ -40,7 +41,9 @@
       x.classList.toggle("show", x.getAttribute("data-lang") === l);
     });
     document.querySelectorAll("[data-set-lang]").forEach(function (b) {
-      b.classList.toggle("active", b.getAttribute("data-set-lang") === l);
+      const selected = b.getAttribute("data-set-lang") === l;
+      b.classList.toggle("active", selected);
+      b.setAttribute("aria-pressed", String(selected));
     });
   }
 
@@ -48,10 +51,10 @@
   if (!lang) {
     try {
       let saved = JSON.parse(localStorage.getItem("voidStonks_save") || "{}");
-      if (saved && (saved.lang === "es" || saved.lang === "en")) lang = saved.lang;
+      if (saved && supported.has(saved.lang)) lang = saved.lang;
     } catch (e) {}
   }
-  if (!lang) lang = detectLang();
+  if (!lang) lang = document.body.getAttribute("data-default-lang") || detectLang();
 
   document.querySelectorAll("[data-set-lang]").forEach(function (b) {
     b.addEventListener("click", function () {
