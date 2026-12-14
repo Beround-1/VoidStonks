@@ -10,6 +10,8 @@ import { getPriceValue } from "../../services/market/prices.service.js";
 import { getSlug } from "../../utils/slugs.utils.js";
 import { fetchTradersData, loadTraderNames } from "../../services/farms/traders.service.js";
 
+import { hydrateBaroMarket } from "./ui_baro_market.js";
+
 const CACHE_MS = 5 * 60 * 1000;
 
 let cache = null;
@@ -439,11 +441,13 @@ export async function renderTradersTab(force = false, auto = false) {
     container.innerHTML = `<div class="lw-header">
         <div class="lw-title">${escapeHTML(t.title)}</div>
         <div class="lw-subtitle">${escapeHTML(t.subtitle)}</div>
+        <button type="button" class="baro-jump"></button>
       </div>
       <div class="tr-grid">
         <section class="tr-col"><div class="tr-col-title">${escapeHTML(t.varzia)}</div>${varziaHtml(data.vault, t)}</section>
         <section class="tr-col"><div class="tr-col-title">${escapeHTML(t.baro)}</div>${baroHtml(data.baro, t)}</section>
-      </div>`;
+      </div><section class="baro-market" aria-label="Baro" tabindex="-1"></section>`;
+    hydrateBaroMarket(container.querySelector(".baro-market"), data.baro, prettyTraderItem, container.querySelector(".baro-jump"));
     hydrateModIcons(container);
     hydrateBaroPrices(container, gen, t);
     startTicker();

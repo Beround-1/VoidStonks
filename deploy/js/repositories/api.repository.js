@@ -31,6 +31,12 @@ export async function fetchEndgameMarketHistory() {
     return response.json();
 }
 
+export async function fetchBaroMarketHistory() {
+    const response = await fetchWithTimeout("assets/json/baro-market.json", { cache: "no-cache" });
+    if (!response.ok) throw new Error(`Baro market HTTP ${response.status}`);
+    return response.json();
+}
+
 export async function fetchBriefingWeeklies(language) {
     const region = ["ru", "es"].includes(language) ? language : "pc";
     const get = async field => {
