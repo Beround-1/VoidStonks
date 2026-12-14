@@ -160,7 +160,7 @@ export async function hydrateBaroMarket(root, baro, nameOf, jump) {
     const rows = data.rows.filter(row => {
       if (![row.name, row.ru].some(name => name?.toLowerCase().includes(query))) return false;
       if (prefs.mode === "watch") return watch.has(key(row));
-      if (prefs.mode === "recovery") return row.recoverySamples >= 2 && row.recovery / row.recoverySamples >= .75;
+      if (prefs.mode === "recovery") return row.recoverySamples > 0;
       if (prefs.mode === "signals") return !stale && row.now && (row.repeatedDrop || Math.abs(row.change ?? 0) >= 10);
       if (selected === liveDate && liveNames.size) return liveNames.has(normalized(row.name));
       return row.visits.includes(selected);
@@ -175,7 +175,13 @@ export async function hydrateBaroMarket(root, baro, nameOf, jump) {
       if (sort.value === "price") return row.now?.price || 0;
       return row.now?.volume || 0;
     }
-    rows.sort((a, b) => score(b) - score(a) || a.name.localeCompare(b.name));
+    rows.sort((a, b) => {
+      if (prefs.mode === "recovery") {
+        const recovered = b.recovery - a.recovery;
+        if (recovered) return recovered;
+      }
+      return score(b) - score(a) || a.name.localeCompare(b.name);
+    });
     result.innerHTML = rows.map(row => card(row, t, stale, liveNames, watch)).join("") || `<p class="baro-muted">${t.empty}</p>`;
   }
   root.onclick = event => {
