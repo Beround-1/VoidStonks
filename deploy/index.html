@@ -92,6 +92,7 @@
   <link rel="stylesheet" href="css/components/vosfor.css?v=1.9" />
   <link rel="stylesheet" href="css/components/orders.css?v=1.6" />
   <link rel="stylesheet" href="css/components/lich-weapons.css?v=1.4" />
+  <link rel="stylesheet" href="css/components/endgame.css" />
   <link rel="stylesheet" href="css/components/traders.css?v=4.3" />
   <link rel="stylesheet" href="css/components/goals.css?v=1.0" />
   <link rel="stylesheet" href="css/components/hoy.css?v=1.0" />
@@ -1121,6 +1122,11 @@
             aria-selected="false" onclick="globalThis.switchFarmsSubview('market')">
             <span class="farms-sub-label">Qué farmear</span>
           </button>
+          <button type="button" class="farms-sub-btn" data-subview="endgame" role="tab"
+            aria-controls="endgame-container" id="endgame-tab"
+            aria-selected="false" onclick="globalThis.switchFarmsSubview('endgame')">
+            <span class="farms-sub-label">Endgame</span>
+          </button>
           <button type="button" class="farms-sub-btn" data-subview="bounties" role="tab"
             aria-selected="false" onclick="globalThis.switchFarmsSubview('bounties')">
             <span class="farms-sub-label">Contratos</span>
@@ -1137,6 +1143,7 @@
         <div id="invasions-banner" class="hidden"></div>
         <div id="goals-container"></div>
         <section id="farm-market-container" class="hidden" role="tabpanel" aria-labelledby="farm-market-tab"></section>
+        <section id="endgame-container" class="hidden" role="tabpanel" aria-labelledby="endgame-tab"></section>
         <div id="bounties-list-container" class="fissures-scroll-area hidden" style="overflow: visible">
           <div style="text-align: center; padding: 20px; color: #9aa">
             <div class="spinner" style="margin: 0 auto 10px auto"></div>

@@ -1,0 +1,87 @@
+#endgame-container {
+    --eg-accent: var(--active-theme-color, var(--wf-orokin));
+    --eg-border: var(--wf-border-ctl);
+    --eg-muted: #b3bec9;
+    margin: 4px 5px 24px;
+}
+
+.eg-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: clamp(14px, 3vw, 24px);
+    border: 1px solid var(--eg-border);
+    border-top: 2px solid var(--eg-accent);
+    border-radius: var(--radius-box);
+    background: linear-gradient(120deg, color-mix(in srgb, var(--eg-accent) 10%, var(--wf-card)), var(--wf-card) 65%);
+}
+
+.eg-header h2, .eg-card h3 { margin: 0; }
+.eg-header p { margin: 5px 0 0; color: var(--eg-muted); }
+
+.eg-actions, .eg-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+}
+
+.eg-presets, .eg-links { margin: 15px 0; }
+
+#endgame-container button, .eg-controls :is(input, select) {
+    min-height: 38px;
+    background: #1d2229;
+    color: #f1f3f6;
+    border: 1px solid var(--eg-border);
+    border-radius: var(--radius-box);
+    padding: 6px 10px;
+    font: inherit;
+    font-size: .85rem;
+}
+
+#endgame-container button { cursor: pointer; }
+#endgame-container button:hover { border-color: var(--eg-accent); }
+#endgame-container button[aria-pressed="true"] { background: var(--eg-accent); color: #151515; }
+#endgame-container :is(a, button, input, select):focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 3px; }
+#endgame-container a { color: #f0d6a2; text-underline-offset: 3px; }
+#endgame-container a:hover { color: var(--eg-accent); }
+
+.eg-controls {
+    display: grid;
+    grid-template-columns: minmax(180px, 2fr) repeat(4, minmax(108px, 1fr));
+    gap: 10px;
+}
+
+.eg-controls label { display: grid; gap: 5px; color: var(--eg-muted); font-size: .75rem; }
+.eg-controls :is(input, select) { min-width: 0; width: 100%; }
+.eg-meta { margin: 12px 0; color: var(--eg-muted); font-size: .8rem; }
+.eg-table { border: 1px solid var(--eg-border); border-radius: var(--radius-box); overflow: hidden; }
+.eg-table table { width: 100%; border-collapse: collapse; background: var(--wf-card); }
+.eg-table :is(th, td) { padding: 9px clamp(5px, 1.4vw, 14px); text-align: start; font-size: .875rem; }
+.eg-table thead { color: var(--eg-muted); background: #1c2027; }
+.eg-table tbody tr { border-top: 1px solid var(--eg-border); }
+.eg-table tbody tr:nth-child(even) { background: rgb(255 255 255 / 2%); }
+.eg-table :is(th, td):not(:first-child) { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.eg-table small { display: block; margin-top: 3px; color: var(--eg-muted); font-weight: normal; }
+#endgame-container [data-eg-more] { margin-top: 12px; }
+
+.eg-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+    gap: 12px;
+}
+
+.eg-card { padding: 15px; border: 1px solid var(--eg-border); border-radius: var(--radius-box); background: var(--wf-card); }
+.eg-card span { color: var(--eg-muted); font-size: .8rem; }
+.eg-card h3 { margin-top: 7px; font-size: 1.04rem; }
+.eg-card p { margin: 7px 0 10px; font-size: .88rem; line-height: 1.52; }
+
+@media (max-width: 760px) {
+    .eg-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 410px) {
+    .eg-table :is(th, td) { font-size: .76rem; }
+}

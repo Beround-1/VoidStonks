@@ -6,6 +6,7 @@ import { renderBountiesTab, stopBountyTimers } from "./ui_bounties.js";
 import { renderTradersTab, stopTradersTimers } from "./ui_traders.js";
 import { renderInvasionsBanner } from "./ui_invasions.js";
 import { farmMarketText, renderFarmMarket } from "./ui_farm_market.js";
+import { endgameLabel, renderEndgame } from "./ui_endgame.js";
 import {
   renderLichWeaponsTab,
   getFarmsSubview,
@@ -23,6 +24,7 @@ export function renderFarmsTab() {
   const weaponsPane = document.getElementById("lich-weapons-container");
   goalsPane?.classList.toggle("hidden", view !== "goals");
   document.getElementById("farm-market-container")?.classList.toggle("hidden", view !== "market");
+  document.getElementById("endgame-container")?.classList.toggle("hidden", view !== "endgame");
   bountiesPane?.classList.toggle("hidden", view !== "bounties");
   weaponsPane?.classList.toggle("hidden", view !== "weapons");
   document.getElementById("traders-container")?.classList.toggle("hidden", view !== "traders");
@@ -32,7 +34,7 @@ export function renderFarmsTab() {
     btn.classList.toggle("active", active);
     btn.setAttribute("aria-selected", String(active));
     const sub = btn.dataset.subview;
-    const label = sub === "goals" ? gt.tab : sub === "market" ? farmMarketText().tab
+    const label = sub === "goals" ? gt.tab : sub === "market" ? farmMarketText().tab : sub === "endgame" ? endgameLabel()
       : sub === "weapons" ? t.lichWeapons.tab : sub === "traders" ? t.traders.tab : t.farmsBountiesTab;
     const span = btn.querySelector(".farms-sub-label");
     if (span) span.textContent = label;
@@ -48,6 +50,9 @@ export function renderFarmsTab() {
   } else if (view === "market") {
     stopFarmsTimers();
     renderFarmMarket();
+  } else if (view === "endgame") {
+    stopFarmsTimers();
+    renderEndgame();
   } else if (view === "weapons") {
     stopBountyTimers();
     stopTradersTimers();

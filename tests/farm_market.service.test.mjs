@@ -2,7 +2,24 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { farmMarketMetrics, loadFarmMarket } from "../deploy/js/services/farms/farm_market.service.js";
 import { renderFarmMarket } from "../deploy/js/ui.components/farms/ui_farm_market.js";
+import { selectEndgameRows } from "../deploy/js/ui.components/farms/ui_endgame.js";
 import { state } from "../deploy/js/state.js";
+
+test("endgame ranks each period separately and searches both market names", () => {
+  const weapon = { slug: "rauta_prime_set", name: "Rauta Prime Set", nameRu: "Раута Прайм",
+    category: "weapon", day: [40, 80], week: [45, 70] };
+  const mod = { slug: "blind_rage", name: "Blind Rage", nameRu: "Слепая ярость",
+    category: "mod", day: [1, 90], week: [90, 95] };
+  const withoutDay = { slug: "old", name: "Old item", category: "other", day: [0, null], week: [1, 900] };
+  const rows = [weapon, mod, withoutDay];
+  const filter = { period: "day", category: "all", sort: "sold", query: "" };
+  assert.deepEqual(selectEndgameRows(rows, filter), [weapon, mod]);
+  assert.deepEqual(selectEndgameRows(rows, { ...filter, period: "week" }), [mod, weapon, withoutDay]);
+  assert.deepEqual(selectEndgameRows(rows, { ...filter, sort: "price" }), [mod, weapon]);
+  assert.deepEqual(selectEndgameRows(rows, { ...filter, sort: "price", minSales: "3" }), [weapon]);
+  assert.deepEqual(selectEndgameRows(rows, { ...filter, query: "ПРАЙМ раута" }), [weapon]);
+  assert.deepEqual(selectEndgameRows(rows, { ...filter, category: "mod", query: "blind rage" }), [mod]);
+});
 
 test("retries failed history and filters Prime parts by active relics", async (t) => {
   const common = { rank: null, subtype: null, price: 12, volume: 100 };

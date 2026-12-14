@@ -1,10 +1,19 @@
-import { fetchFarmMarketHistory } from "../../repositories/api.repository.js";
+import { fetchEndgameMarketHistory, fetchFarmMarketHistory } from "../../repositories/api.repository.js";
 import { state } from "../../state.js";
 import { getPlayerOdds, runsForDrop } from "../../utils/inventory/relic_drop_odds.utils.js";
 import { missionMinutes, tiersOpenedBy } from "../../utils/inventory/relic_route.js";
 import { getRequiredCount } from "../../utils/ui_utils.js";
 
 let pending;
+let endgamePending;
+
+export function loadEndgameMarket() {
+  endgamePending ??= fetchEndgameMarketHistory().catch(() => {
+    endgamePending = undefined;
+    return null;
+  });
+  return endgamePending;
+}
 
 export function loadFarmMarket() {
   pending ??= fetchFarmMarketHistory().catch(() => {

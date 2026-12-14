@@ -22,10 +22,11 @@ fi
 BEFORE_HASH="$(git status --porcelain; sha256sum deploy/assets/json/*.json | sha256sum)"
 python3 scripts/actualizar_contenido.py || echo "[warn] actualizar_contenido failed, continuing with repo assets"
 python3 scripts/generar_ocr_names.py ru || echo "[warn] generar_ocr_names ru failed, keeping existing dict"
-MARKET_SNAPSHOT="assets/json/farm-market.json"
-if [ -s "$CURRENT_LINK/$MARKET_SNAPSHOT" ]; then
-  cp "$CURRENT_LINK/$MARKET_SNAPSHOT" "deploy/$MARKET_SNAPSHOT"
-fi
+for snapshot in assets/json/farm-market.json assets/json/endgame-market.json; do
+  if [ -s "$CURRENT_LINK/$snapshot" ]; then
+    cp "$CURRENT_LINK/$snapshot" "deploy/$snapshot"
+  fi
+done
 node scripts/wfm/farm-market.mjs || echo "[warn] farm market refresh failed, keeping the last snapshot"
 AFTER_HASH="$(git status --porcelain; sha256sum deploy/assets/json/*.json | sha256sum)"
 

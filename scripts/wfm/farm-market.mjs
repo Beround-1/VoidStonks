@@ -6,6 +6,8 @@ const history = "https://relics.run/history/";
 const output = process.argv[2] ? pathToFileURL(resolve(process.argv[2]))
   : new URL("../../deploy/assets/json/farm-market.json", import.meta.url);
 const temp = new URL(`farm-market.${process.pid}.tmp`, output);
+const endgameOutput = new URL("endgame-market.json", output);
+const endgameTemp = new URL(`endgame-market.${process.pid}.tmp`, output);
 const today = Date.now();
 
 async function get(path) {
@@ -82,6 +84,7 @@ if (!Array.isArray(catalog) || !allDays.every(data => data && Object.keys(data).
   throw new Error("Incomplete Warframe Market history");
 }
 const byId = new Map(catalog.map(item => [item.id, item]));
+const tagsBySlug = new Map(catalog.map(item => [item.slug, item.tags ?? []]));
 const namesRu = Object.create(null);
 for (const saved of Object.values(previous?.periods || {})) {
   for (const item of [...saved.all, ...saved.prime]) {
@@ -114,6 +117,7 @@ for (const item of catalog) {
 const variantKey = ({ slug, rank, subtype }) => JSON.stringify([slug, rank, subtype]);
 const daily = rank([latest], byId, namesRu);
 const weekly = rank(allDays, byId, namesRu);
+const dailyByKey = new Map(daily.map(row => [variantKey(row), row]));
 const todayVolume = new Map(daily.map(row => [variantKey(row), row.volume]));
 const demand = new Map(weekly.map(row => {
   const key = variantKey(row);
@@ -132,5 +136,20 @@ const periods = Object.fromEntries([["day", daily], ["week", weekly]].map(([key,
 if (!previous?.through || previous.through <= dates[0]) {
   await writeFile(temp, JSON.stringify({ through: dates[0], since: dates[6], periods }) + "\n");
   await rename(temp, output);
+}
+const previousEndgame = await readFile(endgameOutput, "utf8").then(JSON.parse).catch(() => null);
+if (!previousEndgame?.through || previousEndgame.through <= dates[0]) {
+  const rows = weekly.map(row => {
+    const tags = tagsBySlug.get(row.slug);
+    const category = tags.includes("mod") ? "mod" : tags.includes("arcane_enhancement") ? "arcane"
+      : tags.includes("weapon") && !tags.includes("component") && !tags.includes("blueprint") ? "weapon" : "other";
+    const dayRow = dailyByKey.get(variantKey(row));
+    return {
+      slug: row.slug, name: row.name, nameRu: row.nameRu, rank: row.rank, subtype: row.subtype, category,
+      day: dayRow ? [dayRow.volume, dayRow.price] : [0, null], week: [row.volume, row.price],
+    };
+  });
+  await writeFile(endgameTemp, JSON.stringify({ through: dates[0], since: dates[6], rows }) + "\n");
+  await rename(endgameTemp, endgameOutput);
 }
 console.log(`Warframe Market history through ${dates[0]} (UTC)`);

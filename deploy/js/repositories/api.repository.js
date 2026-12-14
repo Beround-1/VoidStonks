@@ -25,6 +25,12 @@ export async function fetchFarmMarketHistory() {
     return response.json();
 }
 
+export async function fetchEndgameMarketHistory() {
+    const response = await fetchWithTimeout("assets/json/endgame-market.json", { cache: "no-cache" });
+    if (!response.ok) throw new Error(`Endgame market HTTP ${response.status}`);
+    return response.json();
+}
+
 async function fetchRotating(query, { force = false, timeout = 15000, cache = "no-cache" } = {}) {
     let url = `${WORKER_URL}?${query}`;
     if (force) url += `&_cb=${Date.now()}`;
