@@ -8,7 +8,7 @@ import { openEndgameBuilds } from "./ui_endgame.js";
 
 const local = {
   ru: {
-    tab: "Операции", title: "Куда идти сейчас?", lead: "Выбери цель на вечер. VoidStonks сверит рынок, разрывы и твои запасы.",
+    tab: "Операции", title: "Куда идти сейчас?", lead: "Выбери цель на вечер. Сверим рынок, разрывы и твои запасы.",
     platinum: "Заработать платину", weekly: "Закрыть недельки", collection: "Добить набор",
     time: "Время на игру", setup: "На сбор отряда", min: "мин", mission: "Миссия", stock: "В инвентаре",
     rounds: "Открытий", worth: "Оценка наград", best: "Самый дорогой дроп", p: "пл.",
@@ -32,7 +32,7 @@ const local = {
     farm: "Все маршруты", runs: "забегов", round: "раунд", median: "Данные сделок",
   },
   en: {
-    tab: "Operations", title: "Where should I go now?", lead: "Pick a goal. VoidStonks checks the market, fissures and your inventory.",
+    tab: "Operations", title: "Where should I go now?", lead: "Pick a goal. Check the market, fissures and your inventory.",
     platinum: "Earn platinum", weekly: "Do the weeklies", collection: "Finish a set",
     time: "Play time", setup: "Squad setup", min: "min", mission: "Mission", stock: "In inventory",
     rounds: "Opens", worth: "Estimated rewards", best: "Highest-value drop", p: "Pt",
@@ -133,7 +133,10 @@ export async function renderBriefing() {
   const labels = t();
   const lang = state.currentLang || "en";
   const number = new Intl.NumberFormat(lang, { maximumFractionDigits: 1 });
-  pane.innerHTML = `<header class="brief-hero"><div><p>VOIDSTONKS</p><h2>${labels.title}</h2><p>${labels.lead}</p></div></header>
+  pane.innerHTML = `<picture class="guarded-masthead">
+      <source media="(max-width: 700px)" srcset="assets/guarded-squad-hero-mobile.webp" />
+      <img src="assets/guarded-squad-hero.webp" width="1672" height="941" alt="Guarded Squad · Imperium of Voids" fetchpriority="high" />
+    </picture><header class="brief-intro"><h2>${labels.title}</h2><p>${labels.lead}</p></header>
     <div class="brief-goals">${plans.map(key => `<button type="button" data-brief-goal="${key}" aria-pressed="${goal === key}">${labels[key]}</button>`).join("")}</div>
     <div class="brief-layout"><div class="brief-panel">
       <div class="brief-controls" data-brief-controls>

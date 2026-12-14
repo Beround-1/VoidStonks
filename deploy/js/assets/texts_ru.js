@@ -32,7 +32,7 @@ export default {
     "kindSet": "Комплект",
     "kindRiven": "Мод разлома",
     "hint": "Enter открывается · Стрелки перемещаются · Esc закрывается",
-    "triggerLabel": "Поиск VoidStonks (Ctrl+K)",
+    "triggerLabel": "Поиск Guarded Squad (Ctrl+K)",
     "recents": "Последние",
     "tabs": "Вкладки"
   },
@@ -1008,7 +1008,7 @@ export default {
   "errNoWeapon": "Сначала выберите оружие.",
   "phRivenW": "напр. Bramma...",
   "lblRivenS": "(необязательно)",
-  "headerTitle": "VOIDSTONKS",
+  "headerTitle": "Guarded Squad",
   "headerSub": "Фарм, рынок и подбор отряда для Warframe",
   "dataFresh": "Данные: {n} назад",
   "dataFreshMin": "{n} мин.",

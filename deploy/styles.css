@@ -1953,7 +1953,7 @@ body.theme-lfg {
 }
 
 body.theme-bounties {
-  --active-theme-color: #ff8c00;
+  --active-theme-color: var(--wf-gold-text);
 }
 
 body.theme-vosfor {
