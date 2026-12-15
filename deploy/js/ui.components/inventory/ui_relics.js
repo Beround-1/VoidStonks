@@ -59,6 +59,18 @@ export function findBestRelicMatch(inputVal) {
   return "";
 }
 
+function showRelicExhibit(name) {
+  const exhibit = document.querySelector(".relic-exhibit");
+  if (!exhibit || exhibit.dataset.relic === name) return;
+  exhibit.dataset.relic = name;
+  const era = String(name).split(" ")[0].toLowerCase();
+  const tiers = ["axi", "lith", "meso", "neo", "requiem"];
+  const image = exhibit.querySelector("img").cloneNode(false);
+  image.src = tiers.includes(era) ? `assets/relic_tiers/${era}.webp` : "assets/relic.webp";
+  exhibit.querySelector("img").replaceWith(image);
+  exhibit.querySelector("figcaption").textContent = name.replace(/ Relic$/i, "");
+}
+
 export function handleRelicTyping() {
   const input = document.getElementById("relicInput");
   if (!input) return;
@@ -74,6 +86,7 @@ export function handleRelicTyping() {
     }
     container?.classList.add("hidden");
     state.selectedRelic = "";
+    showRelicExhibit("");
     syncCtxHash("relic", "");
     return;
   }
@@ -141,6 +154,7 @@ export function manualRelicUpdate() {
     if (!inputVal) {
       document.getElementById("relic-contents")?.classList.add("hidden");
       state.selectedRelic = "";
+      showRelicExhibit("");
       syncCtxHash("relic", "");
       return;
     }
@@ -151,6 +165,7 @@ export function manualRelicUpdate() {
     }
 
     state.selectedRelic = realName;
+    showRelicExhibit(realName);
 
     const listDiv = document.getElementById("relic-drops-list");
     const container = document.getElementById("relic-contents");

@@ -133,10 +133,24 @@ export async function renderBriefing() {
   const labels = t();
   const lang = state.currentLang || "en";
   const number = new Intl.NumberFormat(lang, { maximumFractionDigits: 1 });
-  pane.innerHTML = `<picture class="guarded-masthead">
-      <source media="(max-width: 700px)" srcset="assets/guarded-squad-hero-mobile.webp" />
-      <img src="assets/guarded-squad-hero.webp" width="1672" height="941" alt="Guarded Squad · Imperium of Voids" fetchpriority="high" />
-    </picture><header class="brief-intro"><h2>${labels.title}</h2><p>${labels.lead}</p></header>
+  const bridge = {
+    ru: ["Куда летим сегодня?", "Выбрать маршрут", "Цели фарма", "Стальной путь", "Баро и рынок"],
+    en: ["Where are we headed?", "Choose a route", "Farm goals", "Steel Path", "Baro Market"],
+    es: ["¿Adónde vamos hoy?", "Elegir ruta", "Objetivos", "Camino de Acero", "Baro y mercado"],
+  }[lang] || ["Where are we headed?", "Choose a route", "Farm goals", "Steel Path", "Baro Market"];
+  pane.innerHTML = `<header class="guarded-bridge" data-bridge-plan="${goal}">
+      <picture class="bridge-world">
+        <source media="(max-width: 700px)" srcset="assets/guarded-bridge-mobile.webp" />
+        <img src="assets/guarded-bridge.webp" alt="" fetchpriority="high" />
+      </picture>
+      <div class="bridge-route" aria-hidden="true"><span></span></div>
+      <div class="bridge-copy"><p>Imperium of Voids</p><h2>${bridge[0]}</h2><p>${labels.lead}</p>
+        <button type="button" data-bridge-route>${bridge[1]} <span aria-hidden="true">›</span></button></div>
+    </header>
+    <nav class="bridge-sections" aria-label="${labels.tab}">
+      <a href="#bounties/goals">${bridge[2]}</a><a href="#bounties/endgame">${bridge[3]}</a>
+      <a href="#bounties/traders">${bridge[4]}</a>
+    </nav>
     <div class="brief-goals">${plans.map(key => `<button type="button" data-brief-goal="${key}" aria-pressed="${goal === key}">${labels[key]}</button>`).join("")}</div>
     <div class="brief-layout"><div class="brief-panel">
       <div class="brief-controls" data-brief-controls>
@@ -156,6 +170,9 @@ export async function renderBriefing() {
   timeSelect.value = time;
   setupSelect.value = setup;
   controls.hidden = goal !== "platinum";
+  pane.querySelector("[data-bridge-route]").onclick = () => {
+    pane.querySelector('[data-brief-goal][aria-pressed="true"]').focus();
+  };
   pane.querySelector("[data-brief-builds]").onclick = openEndgameBuilds;
   for (const button of pane.querySelectorAll("[data-brief-goal]")) button.onclick = () => {
     goal = button.dataset.briefGoal;

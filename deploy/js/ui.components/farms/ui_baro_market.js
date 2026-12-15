@@ -48,12 +48,96 @@ const COPY = {
   },
 };
 
+const chartCopy = {
+  ru: { open: "На график", label: "Цена по сделкам", events: "Визиты Баро", visit: "Визит Баро" },
+  en: { open: "Show on chart", label: "Sale prices", events: "Baro visits", visit: "Baro visit" },
+  es: { open: "Ver en el gráfico", label: "Precios de venta", events: "Visitas de Baro", visit: "Visita de Baro" },
+};
+
 const prefs = { mode: "visit", visit: "", query: "", sort: "volume" };
 const key = row => `${row.slug}:${row.rank ?? ""}`;
 const normalized = name => String(name ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
 const format = value => new Intl.NumberFormat(state.currentLang, { maximumFractionDigits: 1 }).format(value);
 const delta = value => `${value > 0 ? "+" : ""}${format(value)}%`;
 
+function marketDesk(root, row, t, labels) {
+  root.hidden = !row;
+  if (!row) return;
+  const name = state.currentLang === "ru" ? row.ru || row.name : row.name;
+  const last = row.series.at(-1);
+  const start = Math.max(Date.parse(row.series[0].date), Date.parse(last.date) - 89 * 86400000);
+  const end = Date.parse(last.date);
+  const samples = row.series.filter(day => Date.parse(day.date) >= start);
+  const visits = row.visits.filter(date => Date.parse(date) >= start && Date.parse(date) <= end);
+  const comparisons = row.editions.filter(visit => visits.includes(visit.date)).reverse();
+  root.innerHTML = `<header><h4>${esc(name)}${row.rank === null ? "" : ` · R${row.rank}`}</h4><p>${labels.label}</p></header>
+    <canvas width="860" height="250" role="img" aria-label="${labels.label}: ${samples[0].date} – ${last.date}"></canvas>
+    <div class="baro-desk-axis"><time>${samples[0].date}</time><span>${labels.visit}</span><time>${last.date}</time></div>
+    ${comparisons.length ? `<label>${labels.events} <select>${comparisons.map(visit => `<option>${visit.date}</option>`).join("")}</select></label>` : ""}
+    <p class="baro-desk-readout"></p>`;
+  const canvas = root.querySelector("canvas");
+  const ctx = canvas.getContext("2d");
+  const readout = root.querySelector(".baro-desk-readout");
+  const chooser = root.querySelector("select");
+  const low = Math.min(...samples.map(day => day.price));
+  const high = Math.max(...samples.map(day => day.price));
+  const x = date => 62 + (Date.parse(date) - start) / Math.max(end - start, 86400000) * 775;
+  const y = price => 225 - (price - low) / Math.max(high - low, 1) * 200;
+  function draw(sample) {
+    if (!ctx) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.font = "17px system-ui";
+    ctx.lineWidth = 1;
+    for (let tick = 0; tick <= 4; tick++) {
+      const price = low + (high - low) * tick / 4;
+      const height = 225 - 50 * tick;
+      ctx.strokeStyle = "#554739";
+      ctx.fillStyle = "#d9c7ae";
+      ctx.beginPath();
+      ctx.moveTo(62, height);
+      ctx.lineTo(837, height);
+      ctx.stroke();
+      ctx.fillText(format(price), 5, height + 5);
+      if (high === low) break;
+    }
+    for (const visit of visits) {
+      ctx.strokeStyle = visit === chooser?.value ? "#f2a772" : "#815a43";
+      const marker = x(visit);
+      ctx.beginPath();
+      ctx.moveTo(marker, 25);
+      ctx.lineTo(marker, 225);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = "#f6d4a1";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    for (const [index, day] of samples.entries()) {
+      const prev = samples[index - 1];
+      if (!prev || Date.parse(day.date) - Date.parse(prev.date) > 86400000) ctx.moveTo(x(day.date), y(day.price));
+      else ctx.lineTo(x(day.date), y(day.price));
+    }
+    ctx.stroke();
+    ctx.fillStyle = "#fff1d8";
+    ctx.beginPath();
+    ctx.arc(x(sample.date), y(sample.price), 4.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  function update(sample = last) {
+    draw(sample);
+    const comparison = comparisons.find(visit => visit.date === chooser?.value);
+    const summary = comparison ? ` · ${t.before} ${format(comparison.before.price)} p → ${t.after} ${format(comparison.after.price)} p (${delta(comparison.change)})` : "";
+    readout.textContent = `${sample.date} · ${format(sample.price)} p · ×${format(sample.volume)}${summary}`;
+  }
+  canvas.onpointermove = event => {
+    const bounds = canvas.getBoundingClientRect();
+    const offset = (event.clientX - bounds.left) * canvas.width / bounds.width;
+    const nearest = samples.reduce((best, day) => Math.abs(x(day.date) - offset) < Math.abs(x(best.date) - offset) ? day : best);
+    update(nearest);
+  };
+  canvas.onpointerleave = () => update();
+  if (chooser) chooser.onchange = () => update();
+  update();
+}
 function chart(row, t) {
   const visitDates = new Set(row.visits);
   const chartStart = new Date(Date.parse(row.series.at(-1).date) - 97 * 86400000).toISOString().slice(0, 10);
@@ -73,7 +157,7 @@ function chart(row, t) {
     <div class="baro-axis"><time>${windowStart}</time><time>${row.series.at(-1).date}</time></div>`;
 }
 
-function card(row, t, stale, liveNames, watch) {
+function card(row, t, stale, liveNames, watch, labels) {
   const name = state.currentLang === "ru" ? row.ru || row.name : row.name;
   const cost = row.liveCost || row;
   const warn = !stale && row.repeatedDrop;
@@ -92,7 +176,7 @@ function card(row, t, stale, liveNames, watch) {
       ${!row.rank && cost.ducats > 0 ? `<span>${format(row.now.price / cost.ducats * 100)} ${t.per}</span>` : ""}
       ${row.change !== null && !moving ? `<span>${delta(row.change)} ${t.change}</span>` : ""}` : `<span>${t.noPrice}</span>`}</div>
     ${prefs.mode === "recovery" ? `<div class="baro-move">${row.recovery}/${row.recoverySamples} ${t.recovery} · ${t.afterWeek}</div>` : ""}
-    ${row.series.length ? `<details><summary>${t.more}</summary>
+    ${row.series.length ? `<button type="button" class="baro-show-chart" data-chart-key="${esc(key(row))}">${labels.open}</button><details><summary>${t.more}</summary>
       ${chart(row, t)}
       ${row.editions.length ? `<p class="baro-muted">${row.editions.length} ${t.visits} · ${row.drops} ${t.dropped}
         ${row.recoverySamples ? `· ${row.recovery}/${row.recoverySamples} ${t.recovery}` : ""}</p>
@@ -106,6 +190,7 @@ function card(row, t, stale, liveNames, watch) {
 export async function hydrateBaroMarket(root, baro, nameOf, jump) {
   if (!root) return;
   const t = COPY[state.currentLang] || COPY.en;
+  const labels = chartCopy[state.currentLang] || chartCopy.en;
   if (jump) {
     jump.textContent = t.title;
     jump.onclick = () => { root.scrollIntoView({ block: "start" }); root.focus({ preventScroll: true }); };
@@ -124,7 +209,7 @@ export async function hydrateBaroMarket(root, baro, nameOf, jump) {
   const liveDate = active ? new Date(baro.activation).toISOString().slice(0, 10) : null;
   const recentVisits = [...new Set([...(liveNames.size ? [liveDate] : []), ...data.visits])].slice(0, 18);
   const stale = now - Date.parse(data.asOf) > 4 * 86400000;
-  root.innerHTML = `<h3>${t.title}</h3><p class="baro-muted">${t.intro} · ${t.dated} <time>${esc(data.asOf)}</time> UTC</p>
+  root.innerHTML = `<div class="baro-relay"><h3>${t.title}</h3><p class="baro-muted">${t.intro} · ${t.dated} <time>${esc(data.asOf)}</time> UTC</p></div>
     ${stale ? `<p class="baro-risk">${t.stale}</p>` : ""}
     <div class="baro-controls" role="group" aria-label="${t.title}">
       <button type="button" data-mode="visit">${t.last}</button>
@@ -139,7 +224,7 @@ export async function hydrateBaroMarket(root, baro, nameOf, jump) {
         <option value="volume">${t.volume}</option><option value="yield">${t.yield}</option><option value="price">${t.value}</option>
       </select>
     </div>
-    <div class="baro-results"></div>
+    <section class="baro-desk" tabindex="-1"></section><div class="baro-results"></div>
     <details class="baro-method"><summary>${t.sample}</summary><p>${t.method}</p>
       <p>${data.backtest.signals ? `${data.backtest.hits}/${data.backtest.signals} ${t.hits}. ` : ""}${data.backtest.signals < 10 ? t.weak : ""}</p>
       <a href="https://wiki.warframe.com/w/Baro_Ki%27Teer" target="_blank" rel="noopener noreferrer">Warframe Wiki</a> ·
@@ -149,6 +234,7 @@ export async function hydrateBaroMarket(root, baro, nameOf, jump) {
   const input = root.querySelector("input");
   const sort = root.querySelector("[data-sort]");
   const result = root.querySelector(".baro-results");
+  const desk = root.querySelector(".baro-desk");
   selector.value = recentVisits.includes(prefs.visit) ? prefs.visit : recentVisits[0];
   input.value = prefs.query;
   sort.value = prefs.sort;
@@ -182,11 +268,20 @@ export async function hydrateBaroMarket(root, baro, nameOf, jump) {
       }
       return score(b) - score(a) || a.name.localeCompare(b.name);
     });
-    result.innerHTML = rows.map(row => card(row, t, stale, liveNames, watch)).join("") || `<p class="baro-muted">${t.empty}</p>`;
+    const chartable = rows.filter(row => row.series.length);
+    marketDesk(desk, chartable.find(row => key(row) === prefs.chart) || chartable[0], t, labels);
+    result.innerHTML = rows.map(row => card(row, t, stale, liveNames, watch, labels)).join("") || `<p class="baro-muted">${t.empty}</p>`;
   }
   root.onclick = event => {
     const mode = event.target.closest("[data-mode]")?.dataset.mode;
     if (mode) { prefs.mode = mode; render(); return; }
+    const chartKey = event.target.closest("[data-chart-key]")?.dataset.chartKey;
+    if (chartKey) {
+      prefs.chart = chartKey;
+      marketDesk(desk, data.rows.find(row => key(row) === chartKey), t, labels);
+      desk.focus();
+      return;
+    }
     const follow = event.target.closest("[data-watch]");
     if (!follow) return;
     const id = follow.dataset.watch;

@@ -717,3 +717,23 @@
 .baro-jump { margin-top: .5rem; color: var(--wf-orokin); }
 .baro-move { color: var(--wf-blue); font-size: .8rem; font-weight: 650; margin: .3rem 0; }
 .baro-move.baro-move-down { color: var(--wf-riven); }
+
+.baro-relay {
+  padding: clamp(1rem, 4vw, 2.5rem);
+  min-height: 9rem;
+  display: grid;
+  align-content: end;
+  background: linear-gradient(0deg, #171319 5%, #17131970 95%), url("../../assets/guarded-relay.webp") center 51% / cover;
+  border: 1px solid #705840;
+  border-radius: 7px;
+}
+.baro-relay h3 { font-family: Georgia, serif; color: #ffedcd; font-size: clamp(2rem, 5vw, 3.65rem); }
+.baro-relay .baro-muted { color: #e5d3bf; }
+.baro-desk { padding: clamp(.7rem, 2vw, 1.4rem); margin: 0 0 1rem; background: #171416; color: #f7e5cc; border: 1px solid #5d4b3c; border-radius: 7px; }
+.baro-desk h4 { font: 700 clamp(1.3rem, 3vw, 2.1rem)/1.1 Georgia, serif; margin: 0; }
+.baro-desk header p, .baro-desk-readout { color: #ead1b2; font-size: .85rem; margin: .5rem 0; }
+.baro-desk canvas { display: block; width: 100%; height: auto; aspect-ratio: 860 / 250; min-height: 120px; }
+.baro-desk-axis { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .25rem; color: #e7c6a3; font-size: .74rem; margin: .25rem 0 1rem; }
+.baro-desk label { color: #ead1b2; font-size: .85rem; }
+.baro-desk select, .baro-show-chart { border: 1px solid #8c7359; border-radius: 4px; background: #261e1c; color: #f7e5cc; padding: .3rem .55rem; font: inherit; font-size: .8rem; cursor: pointer; }
+.baro-show-chart { margin: 0 0 .5rem; }
