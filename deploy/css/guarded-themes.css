@@ -234,3 +234,188 @@ html[data-guard-theme] #main-card .intel-links a:hover {
     grid-column: span 2;
   }
 }
+
+/* Each theme has its own homepage composition. */
+.gs-home .operations-title,
+.gs-home .field-title {
+  display: none;
+}
+.gs-home[data-guard-theme="operations"] :is(.observatory-title, .field-title),
+.gs-home[data-guard-theme="field"] :is(.observatory-title, .operations-title) {
+  display: none;
+}
+.gs-home[data-guard-theme="operations"] .operations-title,
+.gs-home[data-guard-theme="field"] .field-title {
+  display: inline;
+}
+.orbit-brief {
+  width: min(1220px, 92%);
+  margin: 12px auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.orbit-brief a {
+  display: grid;
+  gap: 3px;
+  padding: 14px 16px;
+  border: 1px solid var(--gs-border);
+  background: var(--gs-panel);
+  border-radius: 6px;
+}
+.orbit-brief a:hover {
+  background: var(--gs-panel-top);
+}
+.gs-home[data-guard-theme="observatory"] .orbiter-hero {
+  min-height: clamp(330px, 50vh, 500px);
+}
+.gs-home[data-guard-theme="observatory"] .orbiter-hero h1 {
+  font-size: clamp(3rem, 6.2vw, 6rem);
+  max-width: 12ch;
+}
+.gs-home[data-guard-theme="observatory"] #operations-grid {
+  grid-template-columns: 1fr;
+  gap: 0;
+}
+.gs-home[data-guard-theme="observatory"] #operations-grid .tile {
+  min-height: 0;
+  grid-template-columns: 1fr 1.6fr 1fr;
+  align-items: center;
+  gap: 10px;
+  border-radius: 0;
+  border-width: 0 0 1px;
+  padding-block: 11px;
+}
+.gs-home[data-guard-theme="field"] h1 {
+  font-size: clamp(2.4rem, 5vw, 5.5rem);
+  max-width: none;
+}
+.gs-home[data-guard-theme="field"] .orbiter-hero {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  min-height: 310px;
+  align-items: stretch;
+}
+.gs-home[data-guard-theme="field"] .orbiter-scene {
+  position: relative;
+  inset: 0;
+  z-index: 0;
+  min-height: 230px;
+  transform: none;
+  background:
+    radial-gradient(
+      ellipse at 70% 85%,
+      transparent 0 26%,
+      #f1763770 26.4% 26.7%,
+      transparent 27% 39%,
+      #fff5 39.2% 39.4%,
+      transparent 40%
+    ),
+    url("../assets/guarded-bridge.webp") 76% 45% / cover;
+}
+.gs-home[data-guard-theme="field"] .orbiter-hero::after {
+  display: none;
+}
+.gs-home[data-guard-theme="field"] .orbiter-copy {
+  color: var(--gs-text);
+  padding: 20px 5%;
+}
+.gs-home[data-guard-theme="field"] .orbiter-copy h1 {
+  color: var(--gs-text);
+}
+.gs-home[data-guard-theme="field"] .orbiter-hero {
+  background: var(--gs-panel-top);
+  border: 1px solid var(--gs-border);
+}
+.gs-home[data-guard-theme="field"] #operations-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.gs-home[data-guard-theme="field"] #operations-grid .tile {
+  min-height: 0;
+  border-radius: 0;
+  padding-block: 10px;
+}
+.gs-home[data-guard-theme="field"] .orbit-brief a {
+  border-radius: 0;
+  border-width: 0 0 1px;
+  background: transparent;
+}
+.gs-home[data-guard-theme="operations"] .orbiter-hero {
+  min-height: 280px;
+}
+.gs-home[data-guard-theme="operations"] .orbiter-hero h1 {
+  font-size: clamp(3rem, 6.5vw, 6.5rem);
+  max-width: none;
+}
+@media (min-width: 920px) {
+  .gs-home[data-guard-theme="operations"] body {
+    padding-left: 185px;
+  }
+  .gs-home[data-guard-theme="operations"] header nav {
+    position: fixed;
+    inset: 74px auto 0 0;
+    width: 185px;
+    padding: 20px;
+    align-content: start;
+    display: grid;
+    background: var(--gs-panel);
+    border-right: 1px solid var(--gs-border);
+    z-index: 2;
+  }
+  .gs-home[data-guard-theme="operations"] header nav a {
+    padding: 8px 10px;
+    border-radius: 5px;
+  }
+  .gs-home[data-guard-theme="operations"] header nav [aria-current] {
+    background: var(--gs-accent);
+    color: var(--gs-ink);
+  }
+  .gs-home[data-guard-theme="operations"] #today {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 16px;
+  }
+  .gs-home[data-guard-theme="operations"] .orbiter-hero,
+  .gs-home[data-guard-theme="operations"] .orbit-brief,
+  .gs-home[data-guard-theme="operations"] :is(#farm, #arsenal) {
+    grid-column: 1/-1;
+  }
+  .gs-home[data-guard-theme="operations"] #operations-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .gs-home[data-guard-theme="operations"] #market-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 650px) {
+  .gs-home .orbit-brief a {
+    padding: 8px;
+    font-size: 0.84rem;
+  }
+  .gs-home .orbit-brief small {
+    display: none;
+  }
+  .gs-home[data-guard-theme="operations"] header nav {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 9;
+    background: var(--gs-panel);
+    border-top: 1px solid var(--gs-border);
+    padding: 10px;
+  }
+  .gs-home[data-guard-theme="operations"] footer {
+    padding-bottom: 86px;
+  }
+  .gs-home[data-guard-theme="field"] .orbiter-hero {
+    grid-template-columns: 1fr;
+  }
+  .gs-home[data-guard-theme="field"] .orbiter-scene {
+    min-height: 170px;
+  }
+  .gs-home[data-guard-theme="observatory"] #operations-grid .tile {
+    grid-template-columns: 1fr 1fr;
+  }
+  .gs-home[data-guard-theme="observatory"] #operations-grid .tile small:last-child {
+    grid-column: 2;
+  }
+}
