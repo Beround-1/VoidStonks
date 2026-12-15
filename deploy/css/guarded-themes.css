@@ -427,7 +427,7 @@ html[data-guard-theme] #main-card .intel-links a:hover {
   background-image: url("../assets/operations-v2.webp");
 }
 .gs-home[data-guard-theme="field"] .orbiter-scene {
-  background-image: url("../assets/field-v2.webp");
+  background: url("../assets/field-v2.webp") 70% center / cover no-repeat;
 }
 #market-chart {
   display: block;
@@ -626,6 +626,11 @@ html[data-guard-theme] #main-card .intel-links a:hover {
     min-height: 0;
     gap: 2px;
     padding-block: 8px;
+  }
+  .gs-home[data-guard-theme="operations"] #market-grid .tile {
+    min-height: 0;
+    padding-block: 9px;
+    gap: 1px;
   }
   .gs-home[data-guard-theme="operations"] #operations-grid .tile:nth-child(n + 5) {
     display: none;
