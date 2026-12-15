@@ -110,6 +110,30 @@ function renderEvents(world) {
     grid.innerHTML = tiles.join("") || "<p>Активных событий в этой подборке нет.</p>";
 }
 
+const missionReadout = document.querySelector("#node-readout");
+const fieldGoals = document.querySelector("#field-objectives");
+fieldGoals.innerHTML =
+  '<a href="#operations"><strong>Закрыть разрывы Бездны</strong><small id="field-fissures"></small></a>' +
+  '<a href="#farm"><strong>Найти предмет для фарма</strong><small>Реликвии, миссии и шансы</small></a>' +
+  '<a href="intel.html#market"><strong>Проверить цены перед продажей</strong><small>Цена и объём сделок</small></a>';
+function renderDispatch(world) {
+  const live = (world.fissures || []).filter((row) => hubInstant(row.expiry) > Date.now());
+  const mission = live.find((row) => row.steel) || live[0];
+  document.querySelector("#field-fissures").textContent = count.format(live.length) + " активных разрывов";
+  document.querySelector("#field-next").textContent = mission
+    ? mission.node + " · " + mission.type + " · " + mission.tier
+    : "Данные об открытых разрывах сейчас недоступны.";
+  if (mission)
+    missionReadout.innerHTML =
+      "<small>Активный разрыв · " +
+      esc(mission.tier) +
+      "</small><strong>" +
+      esc(mission.node) +
+      "</strong><span>" +
+      esc(mission.type) +
+      '</span><a class="action" href="intel.html#calendar">Открыть →</a>';
+}
+
 const farmSearch = document.querySelector("#farm-search");
 const farmList = document.querySelector("#farm-list");
 const farmStatus = document.querySelector("#farm-status");
@@ -265,6 +289,7 @@ async function update() {
     if (!farmList.contains(document.activeElement) && !farmList.querySelector("details[open]")) renderFarm();
     snapshot = feed.world?.data || {};
     renderEvents(snapshot);
+    renderDispatch(snapshot);
     status.textContent = feed.world?.at
       ? "Игровые данные · " + time.format(feed.world.at)
       : "Игровые данные недоступны";

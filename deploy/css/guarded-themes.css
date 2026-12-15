@@ -464,3 +464,276 @@ html[data-guard-theme] #main-card .intel-links a:hover {
 #inventory-list input[type="number"] {
   width: 110px;
 }
+
+/* The map, mission list and market form one workspace in Operations. */
+.command-deck {
+  display: contents;
+}
+.planet-map,
+.field-dispatch,
+.node-readout {
+  display: none;
+}
+.gs-home[data-guard-theme="observatory"] .orbiter-hero {
+  min-height: clamp(340px, 48vh, 490px);
+}
+.gs-home[data-guard-theme="observatory"] .orbit-brief {
+  position: relative;
+  margin-top: -54px;
+  z-index: 1;
+}
+.gs-home[data-guard-theme="observatory"] .orbit-brief a {
+  background: #101820ee;
+  border-color: #9d8056;
+}
+.gs-home[data-guard-theme="observatory"] .orbit-brief a:hover {
+  background: #253247;
+}
+.gs-home[data-guard-theme="observatory"] .orbiter-copy {
+  padding-bottom: 80px;
+}
+.gs-home[data-guard-theme="field"] .command-deck {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(230px, 0.46fr);
+  width: min(1220px, 92%);
+  margin: 0 auto;
+  gap: 20px;
+  align-items: start;
+}
+.gs-home[data-guard-theme="field"] .orbiter-hero {
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column-reverse;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+}
+.gs-home[data-guard-theme="field"] .orbiter-copy {
+  padding: 10px 0 20px;
+  width: 100%;
+}
+.gs-home[data-guard-theme="field"] .orbiter-copy p {
+  margin: 8px 0 0;
+}
+.gs-home[data-guard-theme="field"] .hero-action {
+  display: none;
+}
+.gs-home[data-guard-theme="field"] .orbiter-scene {
+  min-height: clamp(220px, 35vw, 430px);
+  border-radius: 3px;
+}
+.gs-home[data-guard-theme="field"] .field-dispatch {
+  display: block;
+  margin-top: 100px;
+  border-top: 1px solid var(--gs-border);
+}
+.field-dispatch h2 {
+  font-size: 1.1rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin: 16px 0;
+}
+.field-dispatch p {
+  margin: 0 0 12px;
+}
+#field-objectives a {
+  display: grid;
+  gap: 2px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--gs-border);
+  color: var(--gs-text);
+}
+.gs-home[data-guard-theme="field"] .command-deck > :is(.orbit-brief, .operations) {
+  grid-column: 1/-1;
+  width: 100%;
+  margin: 0;
+}
+.gs-home[data-guard-theme="field"] #operations-grid {
+  grid-template-columns: 1fr;
+}
+.gs-home[data-guard-theme="field"] #operations-grid .tile {
+  grid-template-columns: 1fr 1.35fr 0.85fr;
+  align-items: center;
+  background: transparent;
+  border-width: 0 0 1px;
+}
+.gs-home[data-guard-theme="field"] #operations-grid .tile:first-child {
+  background: transparent;
+}
+.node-readout:empty {
+  display: none !important;
+}
+@media (min-width: 920px) {
+  .gs-home[data-guard-theme="operations"] .command-deck {
+    display: grid;
+    grid-template-columns: minmax(210px, 1fr) minmax(200px, 1.18fr) minmax(200px, 0.85fr);
+    grid-template-areas: "hero hero hero" "events map market" "links links links";
+    grid-column: 1/-1;
+    gap: 0 14px;
+    position: relative;
+    isolation: isolate;
+    width: 96%;
+    margin: 0 auto;
+    border: 1px solid var(--gs-border);
+    border-radius: 7px;
+    overflow: hidden;
+    padding: 18px;
+  }
+  .gs-home[data-guard-theme="operations"] .orbiter-hero {
+    display: contents;
+  }
+  .gs-home[data-guard-theme="operations"] .orbiter-scene {
+    display: none;
+  }
+  .gs-home[data-guard-theme="operations"] .planet-map {
+    display: block;
+    grid-area: map;
+    align-self: stretch;
+    background:
+      radial-gradient(ellipse at center, #08251a00, #09141166),
+      url("../assets/operations-v2.webp") 67% center/cover;
+    border-radius: 8px;
+    min-height: 320px;
+  }
+  .gs-home[data-guard-theme="operations"] .orbiter-copy {
+    grid-area: hero;
+    width: 100%;
+    padding: 0 0 12px;
+  }
+  .gs-home[data-guard-theme="operations"] .orbiter-hero h1 {
+    font-size: clamp(2.6rem, 4vw, 4.9rem);
+  }
+  .gs-home[data-guard-theme="operations"] .orbiter-copy p {
+    margin: 5px 0 0;
+  }
+  .gs-home[data-guard-theme="operations"] .hero-action {
+    display: none;
+  }
+  .gs-home[data-guard-theme="operations"] #operations {
+    grid-area: events;
+  }
+  .gs-home[data-guard-theme="operations"] #market-preview {
+    grid-area: market;
+  }
+  .gs-home[data-guard-theme="operations"] #operations-grid,
+  .gs-home[data-guard-theme="operations"] #market-grid {
+    grid-template-columns: 1fr;
+  }
+  .gs-home[data-guard-theme="operations"] #operations-grid .tile {
+    min-height: 0;
+    gap: 2px;
+    padding-block: 8px;
+  }
+  .gs-home[data-guard-theme="operations"] #operations-grid .tile:nth-child(n + 5) {
+    display: none;
+  }
+  .gs-home[data-guard-theme="operations"] #operations-grid:has(.tile:nth-child(n + 5)) {
+    max-height: 350px;
+    overflow: auto;
+  }
+  .gs-home[data-guard-theme="operations"]
+    #operations:has(button:not([value="all"])[aria-pressed="true"])
+    #operations-grid
+    .tile {
+    display: grid;
+  }
+  .gs-home[data-guard-theme="operations"] .command-deck .operations {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+  .gs-home[data-guard-theme="operations"] .orbit-brief {
+    grid-area: links;
+    width: 100%;
+    margin: 16px 0 0;
+  }
+  .gs-home[data-guard-theme="operations"] .node-readout {
+    display: grid;
+    grid-area: map;
+    align-self: end;
+    justify-self: end;
+    gap: 4px;
+    max-width: 92%;
+    margin: 12px;
+    padding: 12px;
+    background: #0b1716ee;
+    border: 1px solid var(--gs-border);
+    border-radius: 8px;
+    z-index: 1;
+  }
+  .gs-home[data-guard-theme="operations"] .node-readout .action {
+    padding: 5px 8px;
+    text-align: center;
+  }
+}
+@media (max-width: 650px) {
+  .gs-home[data-guard-theme="field"] .command-deck {
+    grid-template-columns: 1fr;
+  }
+  .gs-home[data-guard-theme="field"] .field-dispatch {
+    margin-top: 0;
+  }
+  .gs-home[data-guard-theme="field"] #operations-grid .tile {
+    grid-template-columns: 1fr 1fr;
+  }
+  .gs-home[data-guard-theme="observatory"] .orbit-brief {
+    margin-top: -44px;
+  }
+}
+
+.gs-intel #hero {
+  padding: 22px 26px;
+}
+.gs-intel #hero h1 {
+  font-size: clamp(2.25rem, 4vw, 3.6rem);
+}
+.gs-intel[data-guard-theme="field"] #hero {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--gs-border);
+  border-radius: 0;
+  padding-inline: 0;
+}
+.gs-intel[data-guard-theme="field"] #hero :is(h1, p) {
+  color: var(--gs-text);
+}
+.gs-intel[data-guard-theme="field"] :is(.tablewrap, article) {
+  border-radius: 2px;
+}
+.gs-intel[data-guard-theme="field"] .market-results tr {
+  background: var(--gs-panel);
+  border-color: var(--gs-border);
+}
+.gs-intel[data-guard-theme="observatory"] #hero {
+  background-image: linear-gradient(90deg, #0b1424ee, #0b142430), url("../assets/observatory-v2.webp");
+  background-position: center 56%;
+}
+.gs-intel[data-guard-theme="operations"] #hero {
+  background: #142723;
+  border-color: var(--gs-border);
+}
+@media (min-width: 920px) {
+  .gs-intel[data-guard-theme="operations"] body {
+    padding-left: 185px;
+  }
+  .gs-intel[data-guard-theme="operations"] header nav {
+    position: fixed;
+    inset: 74px auto 0 0;
+    width: 185px;
+    align-content: start;
+    align-items: stretch;
+    display: grid;
+    padding: 16px;
+    background: var(--gs-panel);
+    border-right: 1px solid var(--gs-border);
+    z-index: 2;
+  }
+  .gs-intel[data-guard-theme="operations"] header nav [aria-current] {
+    background: var(--gs-accent);
+    color: var(--gs-ink);
+    border-radius: 6px;
+  }
+}

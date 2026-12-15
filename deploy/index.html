@@ -19,43 +19,54 @@
       <div data-theme-switch></div>
     </header>
     <main id="today">
-      <section class="orbiter-hero">
-        <div class="orbiter-scene" aria-hidden="true"></div>
-        <div class="orbiter-copy">
-          <h1>
-            <span class="observatory-title">Куда летим сегодня?</span><span class="operations-title">Операции</span
-            ><span class="field-title">Маршрут на сегодня</span>
-          </h1>
-          <p>Разрывы, ротации и рынок Warframe.</p>
-          <a class="action" href="#operations">Смотреть активные миссии ↓</a>
+      <div class="command-deck">
+        <section class="orbiter-hero">
+          <div class="orbiter-scene" aria-hidden="true"></div>
+          <div class="planet-map" aria-hidden="true"></div>
+          <div class="node-readout" id="node-readout"></div>
+          <div class="orbiter-copy">
+            <h1>
+              <span class="observatory-title">Куда летим сегодня?</span><span class="operations-title">Операции</span
+              ><span class="field-title">Маршрут на сегодня</span>
+            </h1>
+            <p>Разрывы, ротации и рынок Warframe.</p>
+            <a class="action hero-action" href="#operations">Смотреть активные миссии ↓</a>
+          </div>
+        </section>
+        <aside class="field-dispatch">
+          <h2>Цели на сегодня</h2>
+          <div id="field-objectives"></div>
+          <h2>Диспетчер</h2>
+          <p id="field-next"></p>
+          <a class="action" href="#operations">Смотреть ротации →</a>
+        </aside>
+        <div class="orbit-brief" aria-label="Быстрые действия">
+          <a href="#operations"><strong>События сегодня</strong><small>Разрывы и ротации →</small></a>
+          <a href="#farm"><strong>Что фармить</strong><small>Предметы, реликвии, миссии →</small></a>
+          <a href="intel.html#market"><strong>Биржа</strong><small>Динамика и объём →</small></a>
         </div>
-      </section>
-      <div class="orbit-brief" aria-label="Быстрые действия">
-        <a href="#operations"><strong>События сегодня</strong><small>Разрывы и ротации →</small></a>
-        <a href="#farm"><strong>Что фармить</strong><small>Предметы, реликвии, миссии →</small></a>
-        <a href="intel.html#market"><strong>Биржа</strong><small>Динамика и объём →</small></a>
+        <section class="operations" id="operations">
+          <div class="section-top">
+            <h2>Сейчас в игре</h2>
+            <p id="data-status" role="status">Загружаем данные…</p>
+          </div>
+          <div id="event-filters" class="event-filters" role="group" aria-label="Подборка событий">
+            <button type="button" value="all" aria-pressed="true">Все события</button>
+            <button type="button" value="fissures" aria-pressed="false">Разрывы</button>
+            <button type="button" value="steel" aria-pressed="false">Стальной путь</button>
+            <button type="button" value="weekly" aria-pressed="false">Недельные</button>
+          </div>
+          <div id="operations-grid" class="tiles"></div>
+        </section>
+        <section class="operations" id="market-preview">
+          <div class="section-top">
+            <h2>Рынок</h2>
+            <a href="intel.html#market">Открыть биржу →</a>
+          </div>
+          <p id="market-status" class="section-top"></p>
+          <div id="market-grid" class="tiles"></div>
+        </section>
       </div>
-      <section class="operations" id="operations">
-        <div class="section-top">
-          <h2>Сейчас в игре</h2>
-          <p id="data-status" role="status">Загружаем данные…</p>
-        </div>
-        <div id="event-filters" class="event-filters" role="group" aria-label="Подборка событий">
-          <button type="button" value="all" aria-pressed="true">Все события</button>
-          <button type="button" value="fissures" aria-pressed="false">Разрывы</button>
-          <button type="button" value="steel" aria-pressed="false">Стальной путь</button>
-          <button type="button" value="weekly" aria-pressed="false">Недельные</button>
-        </div>
-        <div id="operations-grid" class="tiles"></div>
-      </section>
-      <section class="operations">
-        <div class="section-top">
-          <h2>Рынок</h2>
-          <a href="intel.html#market">Открыть биржу →</a>
-        </div>
-        <p id="market-status" class="section-top"></p>
-        <div id="market-grid" class="tiles"></div>
-      </section>
       <section class="operations" id="farm">
         <div class="section-top">
           <h2>Что фармить</h2>
