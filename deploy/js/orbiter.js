@@ -110,12 +110,93 @@ function renderEvents(world) {
     grid.innerHTML = tiles.join("") || "<p>Активных событий в этой подборке нет.</p>";
 }
 
+const farmSearch = document.querySelector("#farm-search");
+const farmList = document.querySelector("#farm-list");
+const farmStatus = document.querySelector("#farm-status");
+let farmFeed;
+const normalized = (filter) =>
+  String(filter ?? "")
+    .toLowerCase()
+    .replaceAll("ё", "е");
+function renderFarm() {
+  if (!farmFeed) return;
+  const history = farmFeed.history?.data;
+  const dropMap = farmFeed.drops?.data;
+  if (!history || !dropMap) {
+    farmStatus.textContent = "Данные о добыче или продажах пока недоступны.";
+    return;
+  }
+  const term = normalized(farmSearch.value.trim());
+  const matches = history.rows.filter(
+    (row) => dropMap[row.slug] && row.series[0] && normalized(row.name + " " + (row.ru || "")).includes(term),
+  );
+  const sorted = matches.sort((a, b) => b.series[0][1] - a.series[0][1]).slice(0, 12);
+  farmStatus.textContent = sorted.length
+    ? "Сделки · " + history.latest + " UTC • Дроп WFCD · " + time.format(farmFeed.drops.at)
+    : "Не нашли предмет среди торгуемых наград доступных реликвий.";
+  farmList.innerHTML = sorted
+    .map((row) => {
+      const [price, volume] = row.series[0];
+      const sources = dropMap[row.slug]
+        .map((relic) => {
+          const paths = relic.drops
+            .map((drop) => "<li>" + esc(drop.location) + " · " + count.format(drop.chance) + "%</li>")
+            .join("");
+          return (
+            '<li><a href="/#relic/' +
+            encodeURIComponent(relic.name) +
+            '">' +
+            esc(relic.name) +
+            "</a> · " +
+            count.format(relic.rewardChance) +
+            "% из нетронутой<ul>" +
+            paths +
+            "</ul></li>"
+          );
+        })
+        .join("");
+      return (
+        '<article class="tile gs-drop"><h3>' +
+        esc(row.ru || row.name) +
+        "</h3><p>" +
+        count.format(price) +
+        " пл. · " +
+        count.format(volume) +
+        " продаж</p><details><summary>Реликвии и миссии</summary><ul>" +
+        sources +
+        '</ul></details><a href="intel.html#market?q=' +
+        encodeURIComponent(row.name) +
+        '">На биржу →</a></article>'
+      );
+    })
+    .join("");
+}
+farmSearch.addEventListener("input", renderFarm);
+try {
+  const saved = JSON.parse(localStorage.getItem("voidStonks_save")) || {};
+  const sum = (entries) =>
+    Object.values(entries || {}).reduce(
+      (total, value) => total + (typeof value === "number" && value > 0 ? value : 0),
+      0,
+    );
+  const relics = sum(Array.isArray(saved.inventory) ? saved.inventory.map(item => item?.count) : saved.inventory);
+  const parts = sum(saved.primeInventory);
+  document.querySelector("#arsenal-status").textContent =
+    relics || parts
+      ? count.format(relics) + " реликвий · " + count.format(parts) + " прайм-деталей"
+      : "Инвентарь в этом браузере пока пуст";
+} catch {
+  document.querySelector("#arsenal-status").textContent = "Инвентарь недоступен";
+}
+
 async function update() {
   const status = document.querySelector("#data-status");
   try {
     const response = await fetch("/intel-feed.json", { signal: AbortSignal.timeout(12000) });
     if (!response.ok) throw Error(String(response.status));
     const feed = await response.json();
+    farmFeed = feed;
+    if (!farmList.contains(document.activeElement) && !farmList.querySelector("details[open]")) renderFarm();
     snapshot = feed.world?.data || {};
     renderEvents(snapshot);
     status.textContent = feed.world?.at
@@ -123,6 +204,7 @@ async function update() {
       : "Игровые данные недоступны";
     const history = feed.history?.data;
     if (history) {
+      document.querySelector("#market-status").textContent = "Закрытые сделки · " + history.latest + " UTC";
       document.querySelector("#market-grid").innerHTML = history.rows
         .filter((row) => row.series[0])
         .sort((a, b) => b.series[0][1] - a.series[0][1])

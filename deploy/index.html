@@ -95,6 +95,9 @@
   <link rel="stylesheet" href="css/components/endgame.css" />
   <link rel="stylesheet" href="css/components/briefing.css" />
   <link rel="stylesheet" href="css/components/guarded-squad.css" />
+    <link rel="stylesheet" href="css/guarded-themes.css" />
+    <script type="module" src="js/utils/guarded_theme.js"></script>
+  <script src="js/home-entry.js"></script>
   <link rel="stylesheet" href="css/components/traders.css?v=4.3" />
   <link rel="stylesheet" href="css/components/goals.css?v=1.0" />
   <link rel="stylesheet" href="css/components/hoy.css?v=1.0" />
@@ -700,12 +703,14 @@
     </div>
 
     <nav class="intel-links" aria-label="Аналитика Guarded Squad">
+      <a class="gs-new-home" href="orbiter.html"><span>Сегодня</span><small>Новая главная</small></a>
       <a href="intel.html#market"><span>Биржа</span><small>Цены и продажи</small></a>
       <a href="intel.html#meta"><span>Мета и билды</span><small>Моды и сборки</small></a>
       <a href="intel.html#lab"><span>Лаборатория</span><small>Сравнить урон</small></a>
       <a href="intel.html#calendar"><span>Календарь</span><small>Баро и ротации</small></a>
       <a href="intel.html#watch"><span>Слежение</span><small>Уведомления о ценах</small></a>
     </nav>
+    <div class="gs-legacy-theme" data-theme-switch></div>
     <div class="content-area">
       <section id="mode-briefing" class="hidden" role="tabpanel" aria-labelledby="btn-briefing"></section>
     <p id="tab-subtitle" class="tab-subtitle"></p>

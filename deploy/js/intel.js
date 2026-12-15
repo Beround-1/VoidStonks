@@ -610,7 +610,11 @@ function route() {
   limit = 50;
   stamp();
   pages[page]();
-  if (page === "market" && new URLSearchParams(search).get("sort") === "5") $("#sort").value = "5";
+  if (page === "market") {
+    const params = new URLSearchParams(search);
+    if (params.get("sort") === "5") $("#sort").value = "5";
+    $("#q").value = params.get("q") || "";
+  }
   if (page === "lab") {
     const renderLab = render;
     render = () => {
