@@ -223,8 +223,8 @@ async function main() {
     await stat(join(OUT, "index.html"));
 
     const html = await readFile(join(OUT, "index.html"), "utf8");
-    if (!/["'](?:\.\/)?js\/main\.js\?v=[\da-f]{10}["']/.test(html)) {
-        throw new Error("index.html no apunta a js/main.js?v=<hash>: revisa stampContentHashes()");
+    if (!/["'](?:\.\/)?js\/orbiter\.js\?v=[\da-f]{10}["']/.test(html)) {
+        throw new Error("index.html no apunta a js/orbiter.js?v=<hash>: revisa stampContentHashes()");
     }
 }
 
