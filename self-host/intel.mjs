@@ -81,10 +81,18 @@ async function world() {
   return {
     baro: w.voidTrader,
     rotations: [
-      { label: "Арбитраж", title: w.arbitration?.node, expiry: w.arbitration?.expiry },
+      {
+        label: "Арбитраж",
+        title: w.arbitration?.expired || /^SolNode\d+$/i.test(w.arbitration?.node) ? null : w.arbitration?.node,
+        expiry: w.arbitration?.expiry,
+      },
       { label: "Вылазка", title: w.sortie?.boss, expiry: w.sortie?.expiry },
       { label: "Охота на Архонта", title: w.archonHunt?.boss, expiry: w.archonHunt?.expiry },
-      ...(w.archimedeas || []).map((row) => ({ label: "Архимедия", title: row.type, expiry: row.expiry })),
+      ...(w.archimedeas || []).map((row) => ({
+        label: "Архимедия",
+        title: { "C T_ L A B": "Глубинная Архимедия", "C T_ H E X": "Временная Архимедия" }[row.type] || row.type,
+        expiry: row.expiry,
+      })),
       {
         label: "Ночная волна",
         title: w.nightwave?.activeChallenges?.length ? "Заданий: " + w.nightwave.activeChallenges.length : "",
