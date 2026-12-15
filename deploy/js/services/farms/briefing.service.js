@@ -88,3 +88,10 @@ export async function briefingPastRuns() {
   await initSesionesFarmeo();
   return resumenMisiones(leeSesiones()).slice(0, 3);
 }
+
+import { fetchIntel } from "../../repositories/api.repository.js";
+export async function intelSummary() {
+  const {history} = await fetchIntel();
+  const top = history.data.rows.reduce((best,r) => (r.series[0]?.[1]||0) > (best?.series[0]?.[1]||0) ? r : best,null);
+  return top ? (top.ru || top.name) + " · " + top.series[0][1] + " шт. за " + history.data.latest : "";
+}

@@ -290,3 +290,9 @@ async function cargaTendencias() {
         return cached?.data || null;
     }
 }
+
+export async function fetchIntel() {
+    const response = await fetchWithTimeout("/intel-feed.json");
+    if (!response.ok) throw new Error("Intel unavailable");
+    return response.json();
+}

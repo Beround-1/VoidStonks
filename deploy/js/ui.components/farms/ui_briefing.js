@@ -1,3 +1,4 @@
+import { intelSummary } from "../../services/farms/briefing.service.js";
 import { state } from "../../state.js";
 import { escapeHTML } from "../../utils/escape_html.js";
 import { ClipboardService } from "../../services/clipboard.service.js";
@@ -151,6 +152,7 @@ export async function renderBriefing() {
       <a href="#bounties/goals">${bridge[2]}</a><a href="#bounties/endgame">${bridge[3]}</a>
       <a href="#bounties/traders">${bridge[4]}</a>
     </nav>
+    <nav class="bridge-sections"><a href="intel.html#market" data-intel>Биржа ↗</a><a href="intel.html#meta">Мета и билды</a><a href="intel.html#lab">Лаборатория урона</a></nav>
     <div class="brief-goals">${plans.map(key => `<button type="button" data-brief-goal="${key}" aria-pressed="${goal === key}">${labels[key]}</button>`).join("")}</div>
     <div class="brief-layout"><div class="brief-panel">
       <div class="brief-controls" data-brief-controls>
@@ -163,6 +165,8 @@ export async function renderBriefing() {
       </aside>
     </div><section class="brief-panel brief-diary"><h3>${labels.diary}</h3><p>${labels.diaryNote}</p><div data-brief-runs></div>
     <a href="#relic">${labels.farm}</a></section>`;
+  const intel = pane.querySelector("[data-intel]");
+  intelSummary().then(label => { if (label && intel) intel.textContent = "Биржа · " + label; }).catch(() => {});
   const result = pane.querySelector("[data-brief-result]");
   const controls = pane.querySelector("[data-brief-controls]");
   const timeSelect = pane.querySelector("[data-brief-time]");

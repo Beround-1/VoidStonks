@@ -1,0 +1,13 @@
+[Unit]
+Description=Guarded Squad public market and builds
+After=network-online.target
+[Service]
+Type=oneshot
+DynamicUser=yes
+StateDirectory=guarded-intel
+EnvironmentFile=-/etc/guarded-intel.env
+ExecStart=/usr/bin/node /opt/guarded-intel.mjs
+ExecStartPost=+/usr/bin/install -m 644 /var/lib/guarded-intel/feed.json /var/www/guarded-intel/feed.tmp
+ExecStartPost=+/usr/bin/mv /var/www/guarded-intel/feed.tmp /var/www/guarded-intel/feed.json
+TimeoutStartSec=12min
+NoNewPrivileges=yes

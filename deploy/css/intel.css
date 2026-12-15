@@ -1,0 +1,281 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  color-scheme: dark;
+  font:
+    16px/1.5 "Segoe UI",
+    system-ui,
+    sans-serif;
+  color: #eee8de;
+  background: #080e17;
+  --muted: #acb9c9;
+  --edge: #2a3746;
+  --gold: #efc78b;
+  --cyan: #85e5ef;
+}
+body {
+  margin: 0;
+  background: radial-gradient(ellipse at 80% 0, #192335, transparent 65%) fixed;
+}
+header,
+main {
+  width: min(1220px, 94%);
+  margin: auto;
+}
+header,
+nav,
+.brand,
+#filters,
+.line,
+.metrics {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+header {
+  justify-content: space-between;
+  padding: 18px 0;
+}
+a {
+  color: var(--cyan);
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+.brand {
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  color: #fff0d9;
+}
+nav a {
+  padding: 8px;
+  color: var(--muted);
+  font-weight: 600;
+  border-bottom: 2px solid transparent;
+}
+nav [aria-current] {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+#hero {
+  padding: clamp(20px, 4vw, 52px);
+  background:
+    linear-gradient(90deg, #100f13f5, #120f13a6 52%, #10151a44),
+    url("../assets/guarded-relay.webp") center 44% / cover;
+  border-radius: 12px;
+  border: 1px solid #65513a;
+}
+body[data-page="lab"] #hero,
+body[data-page="meta"] #hero {
+  background-image: linear-gradient(90deg, #0b1516, transparent), url("../assets/guarded-vault.webp");
+}
+body[data-page="calendar"] #hero {
+  background-image: linear-gradient(90deg, #0a121c, transparent), url("../assets/guarded-bridge.webp");
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0 0 0.6rem;
+}
+h1 {
+  font:
+    600 clamp(2.3rem, 5vw, 4rem) / 1.05 Georgia,
+    serif;
+  color: #fff0d6;
+}
+h2 {
+  font-size: 1.27rem;
+}
+h3 {
+  font-size: 1.05rem;
+}
+#stamp {
+  margin: 0;
+  color: #eee0cb;
+  font-size: 0.92rem;
+}
+#filters {
+  margin: 20px 0;
+}
+button,
+input,
+select {
+  font: inherit;
+  max-width: 100%;
+  color: inherit;
+  background: #111c29;
+  border: 1px solid #405269;
+  padding: 9px 12px;
+  border-radius: 6px;
+}
+button,
+select,
+summary {
+  cursor: pointer;
+}
+button:hover,
+button[aria-pressed="true"],
+button.active {
+  background: #263342;
+  border-color: var(--gold);
+  color: var(--gold);
+}
+input[type="search"] {
+  flex: 1;
+  min-width: 180px;
+}
+article,
+.tablewrap,
+.block {
+  background: #101925;
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+  margin: 12px 0;
+  padding: 18px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.tablewrap {
+  padding: 0;
+  overflow: auto;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+td,
+th {
+  text-align: right;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--edge);
+}
+th {
+  font-weight: 600;
+  font-size: 0.84rem;
+  color: var(--muted);
+  background: #172231;
+}
+td:first-child,
+th:first-child {
+  text-align: left;
+}
+tbody tr:hover {
+  background: #192637;
+}
+td small {
+  display: block;
+}
+td button {
+  padding: 4px 8px;
+}
+small,
+.muted,
+footer,
+label {
+  color: var(--muted);
+  font-size: 0.87rem;
+}
+footer {
+  padding: 25px 0 55px;
+}
+.up {
+  color: #77e6be;
+}
+.down {
+  color: #ff9184;
+}
+strong,
+summary {
+  color: var(--gold);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr));
+  gap: 14px;
+}
+.grid article {
+  margin: 0;
+}
+.metrics {
+  gap: 14px 28px;
+  margin: 12px 0;
+}
+.metrics strong {
+  display: block;
+  font-size: 1.4rem;
+}
+.line {
+  justify-content: space-between;
+}
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+.fields input,
+.fields select {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  color: #fff;
+}
+label:has(input[type="checkbox"]) {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px;
+}
+input[type="checkbox"] {
+  accent-color: #edae65;
+}
+details {
+  margin-top: 12px;
+}
+details p {
+  margin-top: 8px;
+}
+summary {
+  width: fit-content;
+}
+@media (max-width: 650px) {
+  nav {
+    gap: 2px;
+  }
+  nav a {
+    padding: 6px;
+    font-size: 0.81rem;
+  }
+  header {
+    gap: 6px;
+  }
+  #filters {
+    gap: 6px;
+  }
+  button,
+  select,
+  input {
+    font-size: 0.88rem;
+    padding: 8px;
+  }
+  td,
+  th {
+    padding: 10px;
+    font-size: 0.86rem;
+  }
+  .tablewrap td:first-child {
+    max-width: 170px;
+    white-space: normal;
+    position: sticky;
+    left: 0;
+    background: #101925;
+  }
+  article {
+    padding: 13px;
+  }
+}

@@ -127,6 +127,7 @@ const ROOT_LAYER = {
   "api.js": "barrel",
   "ui.js": "app",
   "main.js": "app",
+  "intel.js": "app",
 };
 
 export function layerOf(rel) {
