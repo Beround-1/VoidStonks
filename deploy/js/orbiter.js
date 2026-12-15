@@ -92,7 +92,7 @@ function renderEvents(world) {
       ? active
       : active.filter((row) => ["Охота на Архонта", "Архимедия", "Ночная волна"].includes(row.label));
     tiles.push(
-      ...rotations.map((row) => tile(row.label, row.title, ends(row.expiry), "/#bounties/endgame", row.expiry)),
+      ...rotations.map((row) => tile(row.label, row.title, ends(row.expiry), "intel.html#calendar", row.expiry)),
     );
     if (baro?.location)
       tiles.unshift(
@@ -100,7 +100,7 @@ function renderEvents(world) {
           arriving ? "Следующий визит Баро" : "Баро Ки’Тиир",
           baro.location,
           ends(arriving ? baro.activation : baro.expiry),
-          "/#bounties/traders",
+          "intel.html#calendar",
           arriving ? baro.activation : baro.expiry,
         ),
       );
@@ -176,22 +176,83 @@ function renderFarm() {
     .join("");
 }
 farmSearch.addEventListener("input", renderFarm);
-try {
-  const saved = JSON.parse(localStorage.getItem("voidStonks_save")) || {};
-  const sum = (entries) =>
-    Object.values(entries || {}).reduce(
-      (total, value) => total + (typeof value === "number" && value > 0 ? value : 0),
-      0,
+const inventoryList = document.querySelector("#inventory-list");
+function readSave() {
+  try {
+    return JSON.parse(localStorage.getItem("voidStonks_save")) || {};
+  } catch {
+    return {};
+  }
+}
+function renderInventory() {
+  const saved = readSave();
+  const groups = [
+    ["relic", "Реликвии", Array.isArray(saved.inventory) ? saved.inventory.map((row) => [row.name, row.count]) : []],
+    ["part", "Прайм-детали", Object.entries(saved.primeInventory || {})],
+  ];
+  inventoryList.innerHTML = groups
+    .map(
+      ([kind, title, entries]) =>
+        "<article><h3>" +
+        esc(title) +
+        '</h3><form data-inventory="' +
+        kind +
+        '"><label>Название <input name="item" required></label> <label>Количество <input type="number" name="amount" min="0" step="1" required></label> <button>Сохранить</button></form>' +
+        entries
+          .filter(([name, amount]) => name && amount > 0)
+          .map(
+            ([name, amount]) =>
+              "<div>" +
+              (kind === "relic"
+                ? '<a href="#relic/' + encodeURIComponent(name) + '">' + esc(name) + "</a>"
+                : esc(name)) +
+              " · " +
+              count.format(amount) +
+              "</div>",
+          )
+          .join("") +
+        "</article>",
+    )
+    .join("");
+}
+inventoryList.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const values = new FormData(event.target);
+  const name = String(values.get("item")).trim();
+  const amount = Number(values.get("amount"));
+  if (!name || !Number.isSafeInteger(amount) || amount < 0) return;
+  const saved = readSave();
+  if (event.target.dataset.inventory === "relic") {
+    saved.inventory = (Array.isArray(saved.inventory) ? saved.inventory : []).filter((row) => row.name !== name);
+    if (amount) saved.inventory.push({ name, count: amount });
+  } else {
+    saved.primeInventory = Object.fromEntries(
+      Object.entries(saved.primeInventory || {}).filter(([key]) => key !== name),
     );
-  const relics = sum(Array.isArray(saved.inventory) ? saved.inventory.map((item) => item?.count) : saved.inventory);
-  const parts = sum(saved.primeInventory);
+    if (amount)
+      Object.defineProperty(saved.primeInventory, name, { value: amount, enumerable: true, configurable: true });
+  }
+  try {
+    localStorage.setItem("voidStonks_save", JSON.stringify(saved));
+    renderInventory();
+    updateArsenalStatus();
+  } catch {
+    document.querySelector("#arsenal-status").textContent = "Не удалось сохранить инвентарь";
+  }
+});
+function updateArsenalStatus() {
+  const saved = readSave();
+  const relics = Array.isArray(saved.inventory)
+    ? saved.inventory.reduce((sum, row) => sum + (Number(row.count) || 0), 0)
+    : 0;
+  const parts = Object.values(saved.primeInventory || {}).reduce((sum, value) => sum + (Number(value) || 0), 0);
   document.querySelector("#arsenal-status").textContent =
     relics || parts
       ? count.format(relics) + " реликвий · " + count.format(parts) + " прайм-деталей"
       : "Инвентарь в этом браузере пока пуст";
-} catch {
-  document.querySelector("#arsenal-status").textContent = "Инвентарь недоступен";
 }
+updateArsenalStatus();
+renderInventory();
 
 async function update() {
   const status = document.querySelector("#data-status");
@@ -200,6 +261,7 @@ async function update() {
     if (!response.ok) throw Error(String(response.status));
     const feed = await response.json();
     farmFeed = feed;
+    renderRelic();
     if (!farmList.contains(document.activeElement) && !farmList.querySelector("details[open]")) renderFarm();
     snapshot = feed.world?.data || {};
     renderEvents(snapshot);
@@ -227,6 +289,78 @@ async function update() {
     status.textContent = "Обновление недоступно. Повторим через 5 минут.";
   }
 }
+function renderRelic() {
+  const details = document.querySelector("#relic-detail");
+  const prefix = "#relic/";
+  if (!location.hash.startsWith(prefix)) {
+    details.replaceChildren();
+    return;
+  }
+  let name;
+  try {
+    name = decodeURIComponent(location.hash.slice(prefix.length));
+  } catch {
+    return;
+  }
+  const feed = farmFeed?.drops?.data || {};
+  const rewards = Object.entries(feed).flatMap(([slug, relics]) =>
+    relics.filter((relic) => relic.name.toLowerCase() === name.toLowerCase()).map((relic) => ({ slug, relic })),
+  );
+  const sample = rewards[0]?.relic;
+  details.innerHTML =
+    "<article><h3>" +
+    esc(name) +
+    "</h3>" +
+    (sample
+      ? "<p>" +
+        (sample.vaulted ? "Архивная по данным WFCD. Доступность источников может отличаться." : "Таблица добычи WFCD") +
+        "</p><ul>" +
+        sample.drops
+          .map((drop) => "<li>" + esc(drop.location) + " · " + count.format(drop.chance) + "%</li>")
+          .join("") +
+        "</ul><h4>Награды нетронутой реликвии</h4><ul>" +
+        rewards
+          .map(({ slug, relic }) => {
+            const row = farmFeed.history?.data.rows.find((item) => item.slug === slug);
+            const title = row?.ru || row?.name || slug.replaceAll("_", " ");
+            return (
+              '<li><a href="intel.html#market?q=' +
+              encodeURIComponent(row?.name || title) +
+              '">' +
+              esc(title) +
+              "</a> · " +
+              count.format(relic.rewardChance) +
+              "%</li>"
+            );
+          })
+          .join("") +
+        "</ul>"
+      : "<p>Нет данных о наградах для этой реликвии в каталоге.</p>") +
+    "</article>";
+  document.querySelector("#inventory").scrollIntoView();
+}
+
+function routeHome() {
+  const route = location.hash;
+  const legacy = {
+    "#briefing": "#today",
+    "#relic": "#inventory",
+    "#set": "intel.html#market?sort=11",
+    "#bounties": "#farm",
+    "#bounties/market": "#farm",
+    "#bounties/goals": "#farm",
+    "#bounties/endgame": "#operations",
+    "#bounties/traders": "intel.html#calendar",
+    "#orders": "intel.html#market",
+  };
+  if (Object.hasOwn(legacy, route)) {
+    location.replace(legacy[route]);
+    return;
+  }
+  if (farmFeed) renderRelic();
+}
+window.addEventListener("hashchange", routeHome);
+routeHome();
 update();
 setInterval(update, 300000);
 

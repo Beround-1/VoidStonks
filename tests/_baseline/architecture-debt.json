@@ -63,15 +63,7 @@
   "untested": [
     "utils/vision/kubrow_color_extractor.js"
   ],
-  "cssBeforeBase": [
-    "css/components/header.css",
-    "css/components/inventory.css",
-    "css/components/modals.css",
-    "css/components/relics.css",
-    "css/components/riven-scanner.css",
-    "css/components/scanner.css",
-    "css/components/sets.css"
-  ],
+  "cssBeforeBase": [],
   "cssClassClashes": [
     "header.css .action-btn",
     "header.css .active",

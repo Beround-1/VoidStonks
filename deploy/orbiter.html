@@ -11,7 +11,7 @@
   </head>
   <body>
     <header>
-      <a href="orbiter.html"><img src="assets/guarded-squad-mark.webp" alt="" /> Guarded Squad</a>
+      <a href="/"><img src="assets/guarded-squad-mark.webp" alt="" /> Guarded Squad</a>
       <nav aria-label="Разделы">
         <a href="#today" aria-current="page">Сегодня</a><a href="#farm">Фарм</a><a href="intel.html#market">Рынок</a
         ><a href="intel.html#meta">Билды</a><a href="#arsenal">Арсенал</a>
@@ -59,7 +59,7 @@
       <section class="operations" id="farm">
         <div class="section-top">
           <h2>Что фармить</h2>
-          <a href="/#bounties/market">Подробный подбор по реликвиям →</a>
+          <a href="intel.html#market">Цены и объёмы →</a>
         </div>
         <label class="gs-search"
           >Предмет <input id="farm-search" type="search" placeholder="Название на русском или английском"
@@ -73,17 +73,24 @@
           <p id="arsenal-status"></p>
         </div>
         <div class="tiles">
-          <a class="tile" href="/#relic"><strong>Реликвии и сканер</strong><small>Проверить запасы и награды</small></a>
-          <a class="tile" href="/#set"><strong>Прайм-наборы</strong><small>Посмотреть недостающие части</small></a>
-          <a class="tile" href="/#bounties/goals"><strong>Цели фарма</strong><small>Закрепить нужный набор</small></a>
+          <a class="tile" href="#inventory"><strong>Инвентарь</strong><small>Реликвии и прайм-детали</small></a>
+          <a class="tile" href="intel.html#market?sort=11"
+            ><strong>Прайм-наборы</strong><small>Посмотреть недостающие части</small></a
+          >
+          <a class="tile" href="#farm"><strong>Поиск добычи</strong><small>Предметы, реликвии и миссии</small></a>
           <a class="tile" href="intel.html#watch"
             ><strong>Слежение за ценами</strong><small>Пороги и уведомления</small></a
           >
         </div>
       </section>
+      <section class="operations" id="inventory">
+        <h2>Инвентарь</h2>
+        <div id="relic-detail"></div>
+        <div id="inventory-list" class="tiles"></div>
+      </section>
     </main>
     <footer>
-      <a href="/#briefing">Все инструменты</a><a href="https://warframestat.us/">WarframeStat</a
+      <a href="#today">Главная</a><a href="https://warframestat.us/">WarframeStat</a
       ><a href="https://warframe.market/">Warframe Market</a><a href="https://relics.run/history/">Relics.run</a>
     </footer>
   </body>

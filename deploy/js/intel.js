@@ -37,7 +37,8 @@ const table = (heads, body) =>
   "</tbody></table></div>";
 const tr = (cells) => "<tr>" + cells.map((x) => "<td>" + x + "</td>").join("") + "</tr>";
 const id = (r) => r.slug + ":" + (r.rank ?? "");
-const name = (r) => (r.ru || r.name) + (r.slug.endsWith("_set") ? " · набор" : "") + (r.rank != null ? " · R" + r.rank : "");
+const name = (r) =>
+  (r.ru || r.name) + (r.slug.endsWith("_set") ? " · набор" : "") + (r.rank != null ? " · R" + r.rank : "");
 const link = (r) => href("https://warframe.market/ru/items/" + encodeURIComponent(r.slug), name(r));
 const read = (k) => {
   try {
@@ -146,6 +147,49 @@ function sets(query) {
       : empty);
 }
 const matches = (r, q) => (r.name + " " + name(r) + " " + r.slug).toLowerCase().includes(q);
+function drawPriceChart(canvas, series) {
+  const points = series.slice(0, 30).reverse();
+  const values = points.filter(Boolean).map((point) => point[0]);
+  if (values.length < 2) {
+    canvas.hidden = true;
+    return;
+  }
+  const { width, height } = canvas.getBoundingClientRect();
+  if (!width || !height) return;
+  const scale = window.devicePixelRatio || 1;
+  canvas.width = width * scale;
+  canvas.height = height * scale;
+  const ctx = canvas.getContext("2d");
+  ctx.scale(scale, scale);
+  const min = Math.min(...values);
+  const span = Math.max(1, Math.max(...values) - min);
+  const css = getComputedStyle(document.documentElement);
+  const accent = css.getPropertyValue("--gs-accent").trim();
+  ctx.strokeStyle = css.getPropertyValue("--gs-border").trim();
+  for (const y of [12, height / 2, height - 12]) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(width, y);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  let previous = false;
+  points.forEach((point, index) => {
+    if (!point) {
+      previous = false;
+      return;
+    }
+    const x = 2 + (index * (width - 4)) / (points.length - 1);
+    const y = height - 12 - ((point[0] - min) * (height - 24)) / span;
+    if (previous) ctx.lineTo(x, y);
+    else ctx.moveTo(x, y);
+    previous = true;
+  });
+  ctx.stroke();
+}
+
 function market() {
   filters.innerHTML =
     search +
@@ -175,7 +219,9 @@ function market() {
       cat = val("cat");
     for (const s of ["cat", "min"]) $("#" + s).disabled = sort === 11;
     if (sort === 11) return sets(q);
-    const key = ["volume", "week", "price", "surge", "day", "seven", "spread", "discount", "scarce", "day", "growth"][sort];
+    const key = ["volume", "week", "price", "surge", "day", "seven", "spread", "discount", "scarce", "day", "growth"][
+      sort
+    ];
     const list = rows
       .filter(
         (r) =>
@@ -215,8 +261,10 @@ function market() {
         ["Объём к среднему за 7 дней", n(top.surge) + "×"],
         ["Продажи за неделю к прошлой", signed(top.growth)],
       ]) +
-      '<small>Заявки PC с кроссплеем, онлайн, по одной штуке. Только часть рынка, срок действия 15 минут. Спред — разница цен продавца и покупателя. Риск Баро основан на прошлых визитах. <a href="/#bounties/traders">История Баро</a></small></article>' +
-      '<div class="market-results">' + table(
+      '<canvas id="market-chart" aria-label="Дневная медиана цены за доступные даты" role="img"></canvas>' +
+      '<small>Заявки PC с кроссплеем, онлайн, по одной штуке. Только часть рынка, срок действия 15 минут. Спред — разница цен продавца и покупателя. Риск Баро основан на прошлых визитах. <a href="#calendar">История Баро</a></small></article>' +
+      '<div class="market-results">' +
+      table(
         "Предмет|Продано 1 / 7 д.|Цена, пл.|1 д.|7 д.|30 д.|Покупка / продажа|Спред|Продавцы",
         list
           .slice(0, limit)
@@ -243,7 +291,9 @@ function market() {
                 "</small>" +
                 (note ? "<strong>" + note + "</strong>" : "") +
                 (r.refs.length
-                  ? "<details><summary>Билды</summary>" + r.refs.map((x) => href(x.url, x.item)).join("<br>") + "</details>"
+                  ? "<details><summary>Билды</summary>" +
+                    r.refs.map((x) => href(x.url, x.item)).join("<br>") +
+                    "</details>"
                   : ""),
               n(r.volume) + " / " + n(r.week),
               n(r.price),
@@ -257,7 +307,10 @@ function market() {
           })
           .join(""),
       ) +
-      "</div>" + (list.length > limit ? '<button id="more">Ещё 50</button>' : "");
+      "</div>" +
+      (list.length > limit ? '<button id="more">Ещё 50</button>' : "");
+    const canvas = view.querySelector("#market-chart");
+    if (canvas) drawPriceChart(canvas, top.series);
   };
 }
 const elements = {
@@ -289,9 +342,13 @@ function meta() {
       })
       .filter(
         (b) =>
-          [true, /steel path|\bsp\b/i.test(b.title), /level cap|9999/i.test(b.title), /incarnon/i.test(b.title), b.forms <= 2][
-            val("mode")
-          ] &&
+          [
+            true,
+            /steel path|\bsp\b/i.test(b.title),
+            /level cap|9999/i.test(b.title),
+            /incarnon/i.test(b.title),
+            b.forms <= 2,
+          ][val("mode")] &&
           (!val("element") || b.elements.includes(Object.keys(elements)[val("element") - 1])) &&
           [b.item, b.title, b.author, ...b.mods.map(name), ...b.mentions.map((s) => s.replaceAll("_", " "))]
             .join(" ")
@@ -306,21 +363,25 @@ function meta() {
       );
     const counts = new Map();
     for (const b of list)
-      for (const k of [...b.elements.map((x) => elements[x]), ...b.mods.map(name)]) counts.set(k, (counts.get(k) || 0) + 1);
+      for (const k of [...b.elements.map((x) => elements[x]), ...b.mods.map(name)])
+        counts.set(k, (counts.get(k) || 0) + 1);
     const top = [...counts].sort((a, b) => b[1] - a[1]).slice(0, 8);
     view.innerHTML =
       "<article><details><summary>Что упоминают авторы · " +
       list.length +
       " гайдов</summary>" +
       top.map(([k, v]) => e(k) + " <strong>" + v + "</strong>").join("　") +
-      '<p class="muted">Разовый срез Overframe. Упоминания включают альтернативы. Режим определяется по заголовку. Рост спроса — максимальное изменение недельных продаж среди упомянутых модов R0. Дата правки не гарантирует совместимость с патчем.</p><a href="/#bounties/endgame">Сочетания и советы на русском</a> · <a href="#calendar">Новости обновлений</a></details></article>' +
+      '<p class="muted">Разовый срез Overframe. Упоминания включают альтернативы. Режим определяется по заголовку. Рост спроса — максимальное изменение недельных продаж среди упомянутых модов R0. Дата правки не гарантирует совместимость с патчем.</p><a href="#meta">Сочетания и советы на русском</a> · <a href="#calendar">Новости обновлений</a></details></article>' +
       (f.videos?.data?.length
         ? "<details><summary>Видео · просмотры на " +
           dt(f.videos.at) +
           "</summary>" +
           [...f.videos.data]
             .sort((a, b) => b.views - a.views)
-            .map((v) => "<p>" + href("https://youtu.be/" + encodeURIComponent(v.id), v.title) + " · " + n(v.views) + "</p>")
+            .map(
+              (v) =>
+                "<p>" + href("https://youtu.be/" + encodeURIComponent(v.id), v.title) + " · " + n(v.views) + "</p>",
+            )
             .join("") +
           "</details>"
         : "") +
@@ -356,7 +417,8 @@ function meta() {
               : "") +
             "<p>" +
             href(
-              "https://www.youtube.com/results?search_query=" + encodeURIComponent("warframe " + b.item + " build steel path"),
+              "https://www.youtube.com/results?search_query=" +
+                encodeURIComponent("warframe " + b.item + " build steel path"),
               "Видео по сборке",
             ) +
             "</p></article>",
@@ -404,7 +466,10 @@ function lab() {
       heat: "Адское пламя",
       sp: "Стальной путь · HP ×2,5",
     })
-      .map(([k, v]) => '<label><input type="checkbox" id="' + k + '" ' + (k === "sp" ? "" : "checked") + ">" + v + "</label>")
+      .map(
+        ([k, v]) =>
+          '<label><input type="checkbox" id="' + k + '" ' + (k === "sp" ? "" : "checked") + ">" + v + "</label>",
+      )
       .join(" ") +
     "</article>";
   $("#element").value = "1";
@@ -444,7 +509,12 @@ function lab() {
         compare
           .slice(0, 12)
           .map((r) =>
-            tr(['<button data-gun="' + guns.indexOf(r.g) + '">' + e(r.g.name) + "</button>", n(r.dps), n(r.shots), n(r.time)]),
+            tr([
+              '<button data-gun="' + guns.indexOf(r.g) + '">' + e(r.g.name) + "</button>",
+              n(r.dps),
+              n(r.shots),
+              n(r.time),
+            ]),
           )
           .join(""),
       );
@@ -455,10 +525,12 @@ function calendar() {
     p = world.prime || {},
     s = world.steel || {};
   const active = (x) => Date.parse(x.expiry) > Date.now();
-  const remaining = time => {
+  const remaining = (time) => {
     const hours = Math.ceil((Date.parse(time) - Date.now()) / 3600000);
     if (!(hours > 0)) return "";
-    return hours >= 24 ? " · через " + Math.floor(hours / 24) + " д. " + hours % 24 + " ч." : " · через " + hours + " ч.";
+    return hours >= 24
+      ? " · через " + Math.floor(hours / 24) + " д. " + (hours % 24) + " ч."
+      : " · через " + hours + " ч.";
   };
   const card = (title, time, body) =>
     "<article><h2>" + title + "</h2><strong>" + dt(time) + remaining(time) + "</strong><p>" + body + "</p></article>";
@@ -472,7 +544,7 @@ function calendar() {
         e(b.location) +
           " · " +
           ((b.inventory || []).map((x) => e(x.item)).join(", ") || "Ассортимент не объявлен") +
-          '<br><a href="/#bounties/traders">История и риск падения</a>',
+          '<br><a href="#calendar">История и риск падения</a>',
       ) +
       card("Тешин · до", s.expiry, e(s.currentReward?.name) + " · " + n(s.currentReward?.cost) + " эссенций") +
       card(
@@ -612,7 +684,7 @@ function route() {
   pages[page]();
   if (page === "market") {
     const params = new URLSearchParams(search);
-    if (params.get("sort") === "5") $("#sort").value = "5";
+    if (["5", "11"].includes(params.get("sort"))) $("#sort").value = params.get("sort");
     $("#q").value = params.get("q") || "";
   }
   if (page === "lab") {

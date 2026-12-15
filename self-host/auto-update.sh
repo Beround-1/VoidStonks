@@ -21,7 +21,6 @@ fi
 
 BEFORE_HASH="$(git status --porcelain; sha256sum deploy/assets/json/*.json | sha256sum)"
 python3 scripts/actualizar_contenido.py || echo "[warn] actualizar_contenido failed, continuing with repo assets"
-python3 scripts/generar_ocr_names.py ru || echo "[warn] generar_ocr_names ru failed, keeping existing dict"
 for snapshot in assets/json/farm-market.json assets/json/endgame-market.json assets/json/baro-market.json; do
   if [ -s "$CURRENT_LINK/$snapshot" ]; then
     cp "$CURRENT_LINK/$snapshot" "deploy/$snapshot"
@@ -45,8 +44,6 @@ fi
 
 npm run build
 rm -rf "$TARGET"
-mkdir -p "$TARGET/source"
-cp -a dist/. "$TARGET/"
-tar --exclude='.git' --exclude='node_modules' --exclude='dist' -czf "$TARGET/source/voidstonks-source.tar.gz" -C "$(dirname "$REPO_DIR")" "$(basename "$REPO_DIR")"
+node self-host/publish-ui.mjs "$TARGET"
 ln -sfn "$TARGET" "$CURRENT_LINK"
 echo "[voidstonks-update] deployed release $REL_TAG -> $CURRENT_LINK"
