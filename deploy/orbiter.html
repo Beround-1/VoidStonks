@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Сегодня · Guarded Squad</title>
+    <link rel="stylesheet" href="css/orbiter.css" />
+    <script type="module" src="js/orbiter.js"></script>
+  </head>
+  <body>
+    <header>
+      <a href="/#briefing"><img src="assets/guarded-squad-mark.webp" alt="" /> Guarded Squad</a>
+      <nav aria-label="Разделы">
+        <a href="#today" aria-current="page">Сегодня</a><a href="/#bounties">Фарм</a
+        ><a href="intel.html#market">Рынок</a><a href="intel.html#meta">Билды</a
+        ><a href="/#relic">Арсенал и реликвии</a>
+      </nav>
+    </header>
+    <main id="today">
+      <section class="orbiter-hero">
+        <div class="orbiter-scene" aria-hidden="true"></div>
+        <div class="orbiter-copy">
+          <h1>Куда летим сегодня?</h1>
+          <p>Разрывы, ротации и рынок Warframe.</p>
+          <a class="action" href="#operations">Смотреть активные миссии ↓</a>
+        </div>
+      </section>
+      <section class="operations" id="operations">
+        <div class="section-top">
+          <h2>Сейчас в игре</h2>
+          <p id="data-status" role="status">Загружаем данные…</p>
+        </div>
+        <div id="operations-grid" class="tiles"></div>
+      </section>
+      <section class="operations">
+        <div class="section-top">
+          <h2>Рынок</h2>
+          <a href="intel.html#market">Открыть биржу →</a>
+        </div>
+        <div id="market-grid" class="tiles"></div>
+      </section>
+    </main>
+    <footer>
+      <a href="/#briefing">Текущая версия сайта</a><a href="https://warframestat.us/">WarframeStat</a
+      ><a href="https://warframe.market/">Warframe Market</a><a href="https://relics.run/history/">Relics.run</a>
+    </footer>
+  </body>
+</html>

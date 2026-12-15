@@ -1,0 +1,181 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  color-scheme: dark;
+  scroll-behavior: smooth;
+  font:
+    16px/1.5 system-ui,
+    sans-serif;
+  background: #090f17;
+  color: #f5ead9;
+}
+body {
+  margin: 0;
+}
+a {
+  color: #a6e6ef;
+  text-decoration: none;
+}
+a:hover {
+  color: #fff1d6;
+}
+a:focus-visible {
+  outline: 2px solid #a6e6ef;
+  outline-offset: 4px;
+}
+header,
+footer,
+.operations {
+  width: min(1220px, 92%);
+  margin: auto;
+}
+header,
+header nav,
+header > a,
+footer,
+.section-top {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+header {
+  min-height: 74px;
+  justify-content: space-between;
+  padding: 12px 0;
+}
+header img {
+  width: 36px;
+}
+header > a {
+  color: #ffe4b8;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 800;
+}
+header nav a {
+  padding: 6px 0;
+}
+[aria-current] {
+  color: #ffe4b8;
+  border-bottom: 1px solid;
+}
+.orbiter-hero {
+  min-height: clamp(400px, 65vh, 650px);
+  overflow: hidden;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  background: #101d2b;
+}
+.orbiter-scene {
+  position: absolute;
+  z-index: -2;
+  inset: -36px;
+  background: url("../assets/guarded-bridge.webp") 61% 47% / cover;
+  transform: translate3d(var(--pan-x, 0px), var(--pan-y, 0px), 0);
+  will-change: transform;
+}
+.orbiter-hero::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    linear-gradient(90deg, #09111bea, #09111b70 50%, transparent), linear-gradient(0deg, #090f17, transparent 26%);
+}
+.orbiter-copy {
+  width: min(1220px, 92%);
+  margin: auto;
+  padding: 42px 0;
+}
+h1 {
+  font:
+    600 clamp(3rem, 8vw, 7rem) / 0.97 Georgia,
+    serif;
+  max-width: 9ch;
+  margin: 0;
+  text-wrap: balance;
+}
+.orbiter-copy p {
+  font-size: 1.14rem;
+  margin: 20px 0 28px;
+}
+.action {
+  display: inline-block;
+  border-radius: 6px;
+  background: #ffdfab;
+  color: #111620;
+  font-weight: 750;
+  padding: 12px 18px;
+}
+.action:hover {
+  background: #b0ebf3;
+  color: #111620;
+}
+.operations {
+  padding: 24px 0;
+}
+.section-top {
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.section-top h2,
+.section-top p {
+  margin: 0;
+}
+.section-top p,
+small {
+  color: #bfccda;
+}
+.tiles {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+}
+.tile {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 16px;
+  border: 1px solid #324459;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #17283a, #111b28);
+  color: #ffead0;
+}
+.tile:hover {
+  border-color: #9b8260;
+  background: #203247;
+}
+.tile strong {
+  overflow-wrap: anywhere;
+}
+footer {
+  padding: 28px 0 42px;
+  color: #b4c5d7;
+}
+@media (max-width: 640px) {
+  .orbiter-scene {
+    background-image: url("../assets/guarded-bridge-mobile.webp");
+  }
+  .orbiter-hero::after {
+    background: linear-gradient(0deg, #090f17, #09111bc2 30%, #09111b25);
+  }
+  .orbiter-hero {
+    align-items: end;
+  }
+  header nav {
+    gap: 8px 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    scroll-behavior: auto;
+  }
+  .orbiter-scene {
+    transform: none;
+    will-change: auto;
+  }
+}

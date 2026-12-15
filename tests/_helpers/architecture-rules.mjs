@@ -128,6 +128,7 @@ const ROOT_LAYER = {
   "ui.js": "app",
   "main.js": "app",
   "intel.js": "app",
+  "orbiter.js": "app",
 };
 
 export function layerOf(rel) {

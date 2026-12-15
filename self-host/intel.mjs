@@ -80,6 +80,30 @@ async function world() {
   const v = w.vaultTrader;
   return {
     baro: w.voidTrader,
+    rotations: [
+      { label: "Арбитраж", title: w.arbitration?.node, expiry: w.arbitration?.expiry },
+      { label: "Вылазка", title: w.sortie?.boss, expiry: w.sortie?.expiry },
+      { label: "Охота на Архонта", title: w.archonHunt?.boss, expiry: w.archonHunt?.expiry },
+      ...(w.archimedeas || []).map((row) => ({ label: "Архимедия", title: row.type, expiry: row.expiry })),
+      {
+        label: "Ночная волна",
+        title: w.nightwave?.activeChallenges?.length ? "Заданий: " + w.nightwave.activeChallenges.length : "",
+        expiry: w.nightwave?.expiry,
+      },
+      {
+        label: "Равнины Эйдолона",
+        title: typeof w.cetusCycle?.isDay === "boolean" ? (w.cetusCycle.isDay ? "День" : "Ночь") : "",
+        expiry: w.cetusCycle?.expiry,
+      },
+      ...(w.invasions || [])
+        .filter((row) => !row.completed)
+        .slice(0, 2)
+        .map((row) => ({ label: "Вторжение", title: row.node })),
+      ...(w.alerts || [])
+        .filter((row) => row.mission?.node)
+        .slice(0, 2)
+        .map((row) => ({ label: "Тревога", title: row.mission.node, expiry: row.expiry })),
+    ].filter((row) => row.title),
     prime: {
       expiry: v?.expiry,
       items: v?.inventory?.map((x) => x.item),
@@ -99,7 +123,9 @@ async function world() {
 }
 async function books() {
   const slugs = [
-    ...new Set([...items.slice(0, 55), ...items.filter((r) => r.slug.endsWith("_set")).slice(0, 15)].map((r) => r.slug)),
+    ...new Set(
+      [...items.slice(0, 55), ...items.filter((r) => r.slug.endsWith("_set")).slice(0, 15)].map((r) => r.slug),
+    ),
   ];
   const result = { ...old.books?.data };
   let count = 0;
@@ -183,7 +209,9 @@ async function videos() {
       suffix,
   );
   const ids = search.items.map((v) => v.id.videoId);
-  const result = await get("https://www.googleapis.com/youtube/v3/videos?part=statistics,snippet&id=" + ids.join(",") + suffix);
+  const result = await get(
+    "https://www.googleapis.com/youtube/v3/videos?part=statistics,snippet&id=" + ids.join(",") + suffix,
+  );
   return result.items.map((v) => ({
     id: v.id,
     title: v.snippet.title,
