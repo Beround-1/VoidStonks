@@ -147,3 +147,23 @@ body {
 @media (prefers-reduced-motion: reduce) {
     .bridge-world img, .bridge-route span, .relic-exhibit img, .relic-exhibit[data-relic]::after { animation: none; }
 }
+
+.intel-links {display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:#354454;border-bottom:1px solid #354454}
+.intel-links a {display:grid;gap:3px;text-align:center;padding:12px 3px;background:linear-gradient(#172536,#101a27);color:#f9ddb0;text-decoration:none;font:700 15px/1.3 system-ui}
+.intel-links small {font:400 12px/1.3 system-ui;color:#b7c8db}
+.intel-links a:hover,.intel-links a:focus-visible {background:#233c50;box-shadow:inset 0 -2px #80e6ee;color:#a9f5ff}
+.route-picker {margin:auto;width:min(410px,92vw);background:#101b29;border:1px solid #987d56;color:#ffebcb;border-radius:14px;padding:24px;box-shadow:0 20px 90px #0009}
+.route-picker::backdrop {background:#020712c9;backdrop-filter:blur(5px)}
+.route-picker h3 {margin:0 0 20px;font-size:1.35rem}
+.route-picker button {font:inherit;cursor:pointer;color:#effaff}
+.route-picker .route-close {float:right;background:none;border:0;font-size:24px;line-height:1}
+.route-picker [data-pick] {display:flex;justify-content:space-between;width:100%;background:#1a2c40;border:1px solid #425975;border-radius:8px;margin-top:8px;padding:14px}
+.route-picker [data-pick]:hover {border-color:#e8c996;color:#ffe5ac}
+.brief-goals {scroll-margin-top:90px}
+#mode-briefing [data-intel] {color:#99e9f4}
+@media(max-width:760px){
+.intel-links {grid-template-columns:repeat(6,1fr)}
+.intel-links a {grid-column:span 2;font-size:13px;padding:10px 0}
+.intel-links a:nth-child(n+4) {grid-column:span 3}
+.intel-links small {display:none}
+}

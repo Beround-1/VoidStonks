@@ -152,7 +152,11 @@ export async function renderBriefing() {
       <a href="#bounties/goals">${bridge[2]}</a><a href="#bounties/endgame">${bridge[3]}</a>
       <a href="#bounties/traders">${bridge[4]}</a>
     </nav>
-    <nav class="bridge-sections"><a href="intel.html#market" data-intel>Биржа ↗</a><a href="intel.html#meta">Мета и билды</a><a href="intel.html#lab">Лаборатория урона</a></nav>
+    <dialog class="route-picker" aria-labelledby="route-title">
+      <form method="dialog"><button aria-label="Закрыть" class="route-close">×</button></form>
+      <h3 id="route-title">${bridge[1]}</h3>
+      ${plans.map(key => `<button type="button" data-pick="${key}">${labels[key]} <span>›</span></button>`).join("")}
+    </dialog>
     <div class="brief-goals">${plans.map(key => `<button type="button" data-brief-goal="${key}" aria-pressed="${goal === key}">${labels[key]}</button>`).join("")}</div>
     <div class="brief-layout"><div class="brief-panel">
       <div class="brief-controls" data-brief-controls>
@@ -160,7 +164,7 @@ export async function renderBriefing() {
         <label>${labels.setup}<select data-brief-setup>${[0, 5, 10, 15].map(value => `<option value="${value}">${value} ${labels.min}</option>`).join("")}</select></label>
       </div><div data-brief-result><p>${labels.loading}</p></div></div>
       <aside class="brief-side">
-        <section class="brief-panel"><h3>${labels.trends}</h3><p class="brief-note">${labels.trendNote}</p><div data-brief-moves></div></section>
+        <section class="brief-panel"><h3>${labels.trends}</h3><a href="intel.html#market" data-intel>Биржа ↗</a><p class="brief-note">${labels.trendNote}</p><div data-brief-moves></div></section>
         <section class="brief-panel"><h3>${labels.builds}</h3><p>${labels.buildsTip}</p><button type="button" data-brief-builds>${labels.rewards}</button></section>
       </aside>
     </div><section class="brief-panel brief-diary"><h3>${labels.diary}</h3><p>${labels.diaryNote}</p><div data-brief-runs></div>
@@ -174,8 +178,12 @@ export async function renderBriefing() {
   timeSelect.value = time;
   setupSelect.value = setup;
   controls.hidden = goal !== "platinum";
-  pane.querySelector("[data-bridge-route]").onclick = () => {
-    pane.querySelector('[data-brief-goal][aria-pressed="true"]').focus();
+  const picker = pane.querySelector(".route-picker");
+  pane.querySelector("[data-bridge-route]").onclick = () => picker.showModal();
+  for (const option of picker.querySelectorAll("[data-pick]")) option.onclick = () => {
+    picker.close();
+    pane.querySelector('[data-brief-goal="' + option.dataset.pick + '"]').click();
+    pane.querySelector(".brief-goals").scrollIntoView({ block: "start" });
   };
   pane.querySelector("[data-brief-builds]").onclick = openEndgameBuilds;
   for (const button of pane.querySelectorAll("[data-brief-goal]")) button.onclick = () => {
