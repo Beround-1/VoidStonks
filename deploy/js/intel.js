@@ -216,7 +216,7 @@ function market() {
         ["Продажи за неделю к прошлой", signed(top.growth)],
       ]) +
       '<small>Заявки PC с кроссплеем, онлайн, по одной штуке. Только часть рынка, срок действия 15 минут. Спред — разница цен продавца и покупателя. Риск Баро основан на прошлых визитах. <a href="/#bounties/traders">История Баро</a></small></article>' +
-      table(
+      '<div class="market-results">' + table(
         "Предмет|Продано 1 / 7 д.|Цена, пл.|1 д.|7 д.|30 д.|Покупка / продажа|Спред|Продавцы",
         list
           .slice(0, limit)
@@ -257,7 +257,7 @@ function market() {
           })
           .join(""),
       ) +
-      (list.length > limit ? '<button id="more">Ещё 50</button>' : "");
+      "</div>" + (list.length > limit ? '<button id="more">Ещё 50</button>' : "");
   };
 }
 const elements = {
@@ -309,11 +309,11 @@ function meta() {
       for (const k of [...b.elements.map((x) => elements[x]), ...b.mods.map(name)]) counts.set(k, (counts.get(k) || 0) + 1);
     const top = [...counts].sort((a, b) => b[1] - a[1]).slice(0, 8);
     view.innerHTML =
-      "<article><h2>Что упоминают авторы · " +
+      "<article><details><summary>Что упоминают авторы · " +
       list.length +
-      " гайдов</h2>" +
+      " гайдов</summary>" +
       top.map(([k, v]) => e(k) + " <strong>" + v + "</strong>").join("　") +
-      '<p class="muted">Разовый срез Overframe. Упоминания включают альтернативы. Режим определяется по заголовку. Рост спроса — максимальное изменение недельных продаж среди упомянутых модов R0. Дата правки не гарантирует совместимость с патчем.</p><a href="/#bounties/endgame">Сочетания и советы на русском</a> · <a href="#calendar">Новости обновлений</a></article>' +
+      '<p class="muted">Разовый срез Overframe. Упоминания включают альтернативы. Режим определяется по заголовку. Рост спроса — максимальное изменение недельных продаж среди упомянутых модов R0. Дата правки не гарантирует совместимость с патчем.</p><a href="/#bounties/endgame">Сочетания и советы на русском</a> · <a href="#calendar">Новости обновлений</a></details></article>' +
       (f.videos?.data?.length
         ? "<details><summary>Видео · просмотры на " +
           dt(f.videos.at) +
@@ -455,8 +455,13 @@ function calendar() {
     p = world.prime || {},
     s = world.steel || {};
   const active = (x) => Date.parse(x.expiry) > Date.now();
+  const remaining = time => {
+    const hours = Math.ceil((Date.parse(time) - Date.now()) / 3600000);
+    if (!(hours > 0)) return "";
+    return hours >= 24 ? " · через " + Math.floor(hours / 24) + " д. " + hours % 24 + " ч." : " · через " + hours + " ч.";
+  };
   const card = (title, time, body) =>
-    "<article><h2>" + title + "</h2><strong>" + dt(time) + "</strong><p>" + body + "</p></article>";
+    "<article><h2>" + title + "</h2><strong>" + dt(time) + remaining(time) + "</strong><p>" + body + "</p></article>";
   filters.innerHTML = select("path", ["Все разрывы", "Стальной путь"], "Сложность");
   render = () =>
     (view.innerHTML =
@@ -544,6 +549,7 @@ function watching() {
   render = () => {
     $("#alerts").textContent = read("gs-alerts").on ? "Отключить уведомления" : "Включить уведомления";
     view.innerHTML =
+      '<p><a class="intel-action" href="#market">Добавить предмет с биржи →</a></p>' +
       "<p>Добавь предмет звёздочкой на бирже. Укажи нижнюю или верхнюю границу в платине. Сравниваем с лучшей продажей, при отсутствии заявок — с последней дневной медианой. Проверка каждые 5 минут, пока эта страница открыта.</p>" +
       signals()
         .map(
@@ -590,7 +596,9 @@ function stamp() {
 }
 function route() {
   if (!f) return;
-  page = Object.hasOwn(pages, location.hash.slice(1)) ? location.hash.slice(1) : "market";
+  const [tab, search] = location.hash.slice(1).split("?");
+  page = Object.hasOwn(pages, tab) ? tab : "market";
+  $("#lab-result").replaceChildren();
   document.body.dataset.page = page;
   for (const a of document.querySelectorAll("nav a")) {
     a.removeAttribute("aria-current");
@@ -602,6 +610,15 @@ function route() {
   limit = 50;
   stamp();
   pages[page]();
+  if (page === "market" && new URLSearchParams(search).get("sort") === "5") $("#sort").value = "5";
+  if (page === "lab") {
+    const renderLab = render;
+    render = () => {
+      renderLab();
+      const result = view.querySelector("article");
+      if (result) $("#lab-result").replaceChildren(result);
+    };
+  }
   render();
   window.scrollTo(0, 0);
 }

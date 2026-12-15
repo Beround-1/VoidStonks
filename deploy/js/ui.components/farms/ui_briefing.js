@@ -148,6 +148,11 @@ export async function renderBriefing() {
       <div class="bridge-copy"><p>Imperium of Voids</p><h2>${bridge[0]}</h2><p>${labels.lead}</p>
         <button type="button" data-bridge-route>${bridge[1]} <span aria-hidden="true">›</span></button></div>
     </header>
+    <section class="brief-live" aria-label="Сводка" data-brief-live>
+      <a href="intel.html#market"><small>Что фармить сегодня</small><strong>Спрос на прайм-детали</strong><span>Смотреть объём продаж →</span></a>
+      <a href="intel.html#market?sort=5"><small>Что выросло в цене</small><strong>Движение рынка</strong><span>Смотреть динамику →</span></a>
+      <a href="intel.html#calendar"><small>Что скоро сменится</small><strong>Баро и ротации</strong><span>Открыть календарь →</span></a>
+    </section>
     <nav class="bridge-sections" aria-label="${labels.tab}">
       <a href="#bounties/goals">${bridge[2]}</a><a href="#bounties/endgame">${bridge[3]}</a>
       <a href="#bounties/traders">${bridge[4]}</a>
@@ -164,13 +169,18 @@ export async function renderBriefing() {
         <label>${labels.setup}<select data-brief-setup>${[0, 5, 10, 15].map(value => `<option value="${value}">${value} ${labels.min}</option>`).join("")}</select></label>
       </div><div data-brief-result><p>${labels.loading}</p></div></div>
       <aside class="brief-side">
-        <section class="brief-panel"><h3>${labels.trends}</h3><a href="intel.html#market" data-intel>Биржа ↗</a><p class="brief-note">${labels.trendNote}</p><div data-brief-moves></div></section>
+        <section class="brief-panel"><h3>${labels.trends}</h3><a href="intel.html#market" >Биржа ↗</a><p class="brief-note">${labels.trendNote}</p><div data-brief-moves></div></section>
         <section class="brief-panel"><h3>${labels.builds}</h3><p>${labels.buildsTip}</p><button type="button" data-brief-builds>${labels.rewards}</button></section>
       </aside>
     </div><section class="brief-panel brief-diary"><h3>${labels.diary}</h3><p>${labels.diaryNote}</p><div data-brief-runs></div>
     <a href="#relic">${labels.farm}</a></section>`;
-  const intel = pane.querySelector("[data-intel]");
-  intelSummary().then(label => { if (label && intel) intel.textContent = "Биржа · " + label; }).catch(() => {});
+  const cards = pane.querySelectorAll("[data-brief-live] a");
+  if (lang === "ru") intelSummary().then(entries => entries.forEach((entry, index) => {
+    if (!entry) return;
+    cards[index].querySelector("strong").textContent = entry.title;
+    cards[index].querySelector("span").textContent = entry.detail + " →";
+  })).catch(() => {});
+  else pane.querySelector("[data-brief-live]").hidden = true;
   const result = pane.querySelector("[data-brief-result]");
   const controls = pane.querySelector("[data-brief-controls]");
   const timeSelect = pane.querySelector("[data-brief-time]");

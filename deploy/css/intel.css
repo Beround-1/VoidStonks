@@ -279,3 +279,22 @@ summary {
     padding: 13px;
   }
 }
+
+.intel-action {display:inline-block;padding:.65rem .9rem;background:#224052;border:1px solid #62869b;border-radius:7px}
+@media(max-width:650px){
+  .market-results .tablewrap {border:0;background:none;overflow:visible}
+  .market-results table,.market-results tbody {display:block}
+  .market-results thead {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+  .market-results tr {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:9px;background:#101925;border:1px solid #324456;border-radius:9px;padding:8px;white-space:normal}
+  .market-results td {border:0;padding:5px;text-align:left}
+  .market-results td:first-child {grid-column:1/-1;position:static;max-width:none;background:none;font-size:.96rem}
+  .market-results td:nth-child(n+2)::before {display:block;color:#b0bed0;font-size:.72rem}
+  .market-results td:nth-child(2)::before {content:"Продажи 1 / 7 д."}
+  .market-results td:nth-child(3)::before {content:"Цена, пл."}
+  .market-results td:nth-child(4)::before {content:"За сутки"}
+  .market-results td:nth-child(5)::before {content:"За 7 дней"}
+  .market-results td:nth-child(6)::before {content:"За 30 дней"}
+  .market-results td:nth-child(7)::before {content:"Купят / продадут"}
+  .market-results td:nth-child(8)::before {content:"Спред"}
+  .market-results td:nth-child(9)::before {content:"Продавцы"}
+}

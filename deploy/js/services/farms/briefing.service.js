@@ -91,7 +91,19 @@ export async function briefingPastRuns() {
 
 import { fetchIntel } from "../../repositories/api.repository.js";
 export async function intelSummary() {
-  const {history} = await fetchIntel();
-  const top = history.data.rows.reduce((best,r) => (r.series[0]?.[1]||0) > (best?.series[0]?.[1]||0) ? r : best,null);
-  return top ? (top.ru || top.name) + " · " + top.series[0][1] + " шт. за " + history.data.latest : "";
+  const { history, world } = await fetchIntel();
+  const rows = history.data.rows.filter(row => row.series[0]?.[1] >= 20);
+  const trend = row => row.series[7]?.[0] ? row.series[0][0] / row.series[7][0] - 1 : 0;
+  const farm = rows.filter(row => row.rank == null && /_prime_/.test(row.slug) && !row.slug.endsWith("_set"))
+    .sort((a,b) => b.series[0][1] - a.series[0][1])[0];
+  const rise = rows.filter(row => trend(row) > 0).sort((a,b) => trend(b) - trend(a))[0];
+  const baro = world?.data?.baro;
+  const active = Date.parse(baro?.activation) <= Date.now() && Date.parse(baro?.expiry) > Date.now();
+  const baroTime = active ? baro.expiry : baro?.activation;
+  const hours = Math.ceil((Date.parse(baroTime) - Date.now()) / 3600000);
+  return [
+    farm && { title: farm.ru || farm.name, detail: farm.series[0][1] + " продаж · " + history.data.latest },
+    rise && { title: rise.ru || rise.name, detail: "+" + Math.round(trend(rise) * 100) + "% за 7 дней · " + history.data.latest },
+    hours > 0 && { title: active ? "Баро улетит" : "Баро прибудет", detail: hours >= 24 ? Math.floor(hours / 24) + " д. " + hours % 24 + " ч." : hours + " ч." },
+  ];
 }

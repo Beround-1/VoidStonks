@@ -167,3 +167,17 @@ body {
 .intel-links a:nth-child(n+4) {grid-column:span 3}
 .intel-links small {display:none}
 }
+
+.brief-live:not([hidden]) {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px 0}
+.brief-live a {display:grid;gap:4px;padding:12px 16px;background:#152235;border:1px solid #354c60;border-radius:8px;text-decoration:none;transition:background .2s}
+.brief-live a:hover,.brief-live a:focus-visible {background:#223950}
+.brief-live small,.brief-live span {color:#b7cede;font-size:.81rem}
+.brief-live strong {color:#ffe4b6;font-size:1rem}
+@media(max-width:620px){
+    .brief-live:not([hidden]) {grid-template-columns:1fr}
+    .brief-live a {grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;padding:8px 12px}
+    .brief-live small {grid-column:1/-1}
+    .brief-live span {text-align:right}
+    .guarded-bridge {min-height:19rem}
+    #mode-bounties .farms-subnav .farms-sub-btn {white-space:normal;line-height:1.2;height:auto;min-height:40px}
+}
