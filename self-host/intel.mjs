@@ -187,7 +187,7 @@ async function relicDrops() {
   const catalog = await get("https://raw.githubusercontent.com/WFCD/warframe-items/master/data/json/Relics.json");
   const bySlug = Object.create(null);
   for (const relic of catalog) {
-    if (!relic.name.endsWith(" Intact") || relic.vaulted || !relic.drops?.length) continue;
+    if (!relic.name.endsWith(" Intact") || !relic.drops?.length) continue;
     const name = relic.name.replace(/ Intact$/, "");
     const drops = relic.drops
       .filter((row) => row.location && row.chance > 0)
@@ -197,7 +197,8 @@ async function relicDrops() {
     if (!drops.length) continue;
     for (const reward of relic.rewards || []) {
       const slug = reward.item?.warframeMarket?.urlName;
-      if (slug && reward.chance > 0) (bySlug[slug] ??= []).push({ name, drops, rewardChance: reward.chance });
+      if (slug && reward.chance > 0)
+        (bySlug[slug] ??= []).push({ name, drops, vaulted: Boolean(relic.vaulted), rewardChance: reward.chance });
     }
   }
   if (Object.keys(bySlug).length < 20) throw Error("Incomplete relic catalog");
@@ -254,7 +255,11 @@ await save("feed", feed);
 if (due("history", 4)) await update("history", history);
 await save("memory", memory);
 await save("feed", feed);
-if (due("drops", 24)) await update("drops", relicDrops);
+if (due("drops", 24) || !old.drops?.version) {
+  const previous = feed.drops;
+  await update("drops", relicDrops);
+  if (feed.drops !== previous) feed.drops.version = 1;
+}
 if (due("weapons", 24)) await update("weapons", weapons);
 if (process.env.BUILD_SNAPSHOT) {
   const snapshot = await read(process.env.BUILD_SNAPSHOT, null);

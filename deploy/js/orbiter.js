@@ -133,11 +133,13 @@ function renderFarm() {
   const sorted = matches.sort((a, b) => b.series[0][1] - a.series[0][1]).slice(0, 12);
   farmStatus.textContent = sorted.length
     ? "Сделки · " + history.latest + " UTC • Дроп WFCD · " + time.format(farmFeed.drops.at)
-    : "Не нашли предмет среди торгуемых наград доступных реликвий.";
+    : "Не нашли предмет среди торгуемых наград реликвий.";
   farmList.innerHTML = sorted
     .map((row) => {
       const [price, volume] = row.series[0];
       const sources = dropMap[row.slug]
+        .slice()
+        .sort((a, b) => Number(a.vaulted) - Number(b.vaulted))
         .map((relic) => {
           const paths = relic.drops
             .map((drop) => "<li>" + esc(drop.location) + " · " + count.format(drop.chance) + "%</li>")
@@ -149,7 +151,9 @@ function renderFarm() {
             esc(relic.name) +
             "</a> · " +
             count.format(relic.rewardChance) +
-            "% из нетронутой<ul>" +
+            "% из нетронутой" +
+            (relic.vaulted ? " · архивная по WFCD. Доступность источников может отличаться." : "") +
+            "<ul>" +
             paths +
             "</ul></li>"
           );
@@ -179,7 +183,7 @@ try {
       (total, value) => total + (typeof value === "number" && value > 0 ? value : 0),
       0,
     );
-  const relics = sum(Array.isArray(saved.inventory) ? saved.inventory.map(item => item?.count) : saved.inventory);
+  const relics = sum(Array.isArray(saved.inventory) ? saved.inventory.map((item) => item?.count) : saved.inventory);
   const parts = sum(saved.primeInventory);
   document.querySelector("#arsenal-status").textContent =
     relics || parts
